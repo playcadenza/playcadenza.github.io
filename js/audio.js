@@ -1,8 +1,11 @@
 'use strict';
-/* Проигрывание через Web Audio: мягкий фортепианный тембр. */
+/* Проигрывание через Web Audio: записанный рояль, до его загрузки — простой синтез. */
 (function () {
   const H = window.H;
   const A = (H.Audio = { ctx: null, master: null, timers: [], src: null });
+  A.level = 2.3;
+  // клавиша под пальцем: звук сразу и пусть немного позвенит
+  A.key = midi => A.play([{ midi, start: 0, dur: 14 }], 120, null, null, 0.005);
   const waves = new WeakMap();
   const wave = (ctx, midi) => {
     let m = waves.get(ctx);
@@ -15,8 +18,35 @@
     }
     return m[k];
   };
+  // записи рояля: каждая третья клавиша, соседние получаются сдвигом не больше чем на полтона
+  const keys = {};
+  A.loadPiano = async () => {
+    const C = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!C || !H.PIANO) return;
+    const ctx = new C(1, 1, 44100);
+    await Promise.all(Object.keys(H.PIANO).map(async k => {
+      try {
+        const b = await ctx.decodeAudioData(Uint8Array.from(atob(H.PIANO[k]), c => c.charCodeAt(0)).buffer), x = b.getChannelData(0);
+        let pk = 0, i = 0;
+        for (const v of x) if (Math.abs(v) > pk) pk = Math.abs(v);
+        while (i < x.length && Math.abs(x[i]) < pk * 0.015) i++; // кодек может добавить тишину в начало
+        keys[k] = { b, at: Math.max(0, i / b.sampleRate - 0.001) };
+      } catch (e) { /* останется синтез */ }
+    }));
+    H.PIANO = null;
+    A.ready = Object.keys(keys).length;
+  };
   // один звук: st и en — секунды по часам ctx
-  A.tone = (ctx, dest, midi, st, en, vel) => {
+  A.tone = (ctx, dest, midi, st, en, vel, synth) => {
+    const k = Math.max(36, Math.min(96, Math.round(midi / 3) * 3)), p = !synth && keys[k];
+    if (p) {
+      const g = ctx.createGain(), s = ctx.createBufferSource();
+      s.buffer = p.b; s.playbackRate.value = Math.pow(2, (midi - k) / 12);
+      g.gain.setValueAtTime((vel || 1) * A.level, st);
+      g.gain.setTargetAtTime(0, Math.max(st + 0.05, en), midi < 50 ? 0.11 : 0.07); // демпфер
+      s.connect(g); g.connect(dest); s.start(st, p.at); s.stop(en + 0.8);
+      return;
+    }
     const g = ctx.createGain(), v = (vel || 1) * 0.5, tau = 1.6 * Math.pow(2, (60 - midi) / 18);
     g.gain.setValueAtTime(0, st);
     g.gain.linearRampToValueAtTime(v, st + 0.006);
@@ -41,11 +71,11 @@
     if (A.master) { try { A.master.gain.setTargetAtTime(0, A.ctx.currentTime, 0.02); } catch (e) { /* ignore */ } A.master = null; }
     const f = A.onstop; A.onstop = null; if (f) f();
   };
-  A.play = (notes, bpm, onTick, onEnd) => {
+  A.play = (notes, bpm, onTick, onEnd, lag) => {
     A.stop();
     const ctx = A.context();
     if (!ctx) return false;
-    const s16 = 60 / bpm / 4, t0 = ctx.currentTime + 0.1;
+    const s16 = 60 / bpm / 4, t0 = ctx.currentTime + (lag || 0.1);
     const master = (A.master = ctx.createGain());
     master.gain.value = 0.42;
     const cmp = ctx.createDynamicsCompressor();
@@ -77,7 +107,7 @@
     const s16 = 60 / bpm / 4, end = Math.max(...notes.map(n => n.start + n.dur)) * s16 + 1;
     const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new C(1, Math.ceil(end * sr), sr);
     const g = ctx.createGain(); g.gain.value = 0.35; g.connect(ctx.destination);
-    for (const n of notes) A.tone(ctx, g, n.midi, 0.25 + n.start * s16, 0.25 + (n.start + n.dur) * s16, n.vel);
+    for (const n of notes) A.tone(ctx, g, n.midi, 0.25 + n.start * s16, 0.25 + (n.start + n.dur) * s16, n.vel, true);
     const b = await ctx.startRendering();
     return b.getChannelData(0).slice();
   };

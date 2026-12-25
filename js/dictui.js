@@ -9,7 +9,7 @@
 
   $('#d-key').innerHTML = '<option value="auto">определить</option>' + UI.keyOptions();
   $('#d-meter').innerHTML = '<option value="auto">определить</option>' + ['2/4', '3/4', '4/4', '3/8', '6/8', '9/8', '12/8', '3/2'].map(m => `<option>${m}</option>`).join('');
-  $('#d-pickup').innerHTML = '<option value="auto">определить</option>' + UI.PICK.filter(p => p[0] !== 'auto').map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+  $('#d-pickup').innerHTML = '<option value="auto">определить</option>' + UI.PICK.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
   const type = () => document.querySelector('input[name=dtype]:checked').value;
   const say = (t, bad) => { const e = $('#d-status'); e.textContent = t; e.className = bad ? 'errs' : 'status'; };
 
@@ -191,9 +191,22 @@
   }
   function toText() {
     const nm = st.typ === 'rhythm' ? ['Ритм'] : VN[st.voices.length];
-    $('#d-voices').innerHTML = st.voices.map((v, i) => `<div><label class="f" for="d-v${i}">${nm[i]}</label><textarea id="d-v${i}" data-v="${i}" spellcheck="false"></textarea></div>`).join('');
+    $('#d-voices').innerHTML = st.voices.map((v, i) => `<textarea id="d-v${i}" data-v="${i}" hidden></textarea>`).join('');
     st.voices.forEach((v, i) => ($('#d-v' + i).value = H.voiceText(v.map(n => ({ ...n, ...H.spell(n.midi, st.key), ...octave(n.midi, st.key) })), st.total, st.meter, st.pickup)));
+    makeEd(nm);
   }
+  // полный редактор: длительности, новые ноты, паузы
+  let edk = '';
+  function makeEd(nm) {
+    const K = st.voices.length, S = scoreOf(), k = K + S.staves.map(x => x.clef).join() + S.voices.map(v => v.staff).join('') + st.typ;
+    if (k !== edk) {
+      edk = k; const old = $('#d-ed'), el = document.createElement('div'); el.id = 'd-ed'; old.replaceWith(el);
+      const box = $('#d-voices');
+      st.ed = H.Editor(el, { get areas() { return [...box.children]; }, refs: S.voices.map(v => { const n = v.notes; return Math.round(n.reduce((a, z) => a + z.midi, 0) / (n.length || 1)); }), names: nm, staff: S.voices.map(v => v.staff), stems: S.voices.map(v => v.stem), clefs: () => S.staves, plain: true, env: () => ({ key: st.key, meter: st.meter, pickup: st.pickup }), onChange: i => $('#d-v' + i).dispatchEvent(new Event('input', { bubbles: true })) });
+    }
+    st.ed.load();
+  }
+  $('#d-more').addEventListener('toggle', () => st.ed && st.ed.redraw());
   const octave = (m, key) => { const q = H.spell(m, key); return { step: q.step, alt: q.alt, oct: q.oct }; };
   function scoreOf() {
     const V = st.voices.map((v, vi) => v.map((n, i) => { const q = n.step != null && n.fixed ? n : H.spell(n.midi, st.key); return { ...q, start: n.start, dur: n.dur, key: st.key, doubt: n.doubt || n.rdoubt, sel: st.sel && st.sel.v === vi && st.sel.n === i }; }));
@@ -235,7 +248,7 @@
     n.midi = m; good(n); delete n.step;
     // запоминаем правку в разборе, чтобы она пережила смену размера
     if (n.ei != null && st.an) for (let j = n.ei; j < st.an.ev.length; j++) { const z = st.an.ev[j].v[n.k]; if (j > n.ei && z.nw) break; z.m = m; z.conf = 99; z.rq = false; }
-    H.Audio.play([{ midi: m, start: 0, dur: 3 }], 120);
+    H.Audio.key(m);
     toText(); renderScore();
   }
   $('#d-edit').addEventListener('click', e => {
@@ -256,7 +269,7 @@
     if (!g) return;
     st.sel = { v: +g.dataset.v, n: +g.dataset.n };
     renderScore();
-    if (st.typ !== 'rhythm') H.Audio.play([{ midi: cur().midi, start: 0, dur: 3 }], 120);
+    if (st.typ !== 'rhythm') H.Audio.key(cur().midi);
     $('#d-score').focus({ preventScroll: true });
   });
   $('#d-score').addEventListener('keydown', e => {
@@ -284,11 +297,7 @@
   $('#d-tempo').addEventListener('input', e => ($('#d-tempoVal').textContent = e.target.value));
   $('#d-play').addEventListener('click', () => st.sc && H.Audio.play(st.voices.flat().map(n => ({ midi: n.midi, start: n.start, dur: n.dur })), +$('#d-tempo').value, t => H.highlight($('#d-score'), t)));
   const texts = () => st.voices.map((v, i) => $('#d-v' + i).value.trim());
-  $('#d-copy').addEventListener('click', async e => {
-    const nm = st.typ === 'rhythm' ? ['Ритм'] : VN[st.voices.length], b = e.target;
-    try { await navigator.clipboard.writeText(`${st.typ === 'rhythm' ? '' : st.key.name + ', '}${st.N.meter}\n` + texts().map((t, i) => nm[i] + ': ' + t).join('\n')); b.textContent = 'Скопировано'; } catch (x) { b.textContent = 'Не удалось скопировать'; }
-    setTimeout(() => (b.textContent = 'Копировать'), 1600);
-  });
+  $('#d-img').addEventListener('click', async () => { try { st.sel = null; renderScore(); await H.toImage($('#d-score'), 'Диктант'); } catch (e) { $('#d-verr').textContent = 'Не удалось сохранить картинку.'; } });
   const metOk = () => UI.METERS.includes(st.N.meter);
   document.querySelectorAll('[data-send]').forEach(b => b.addEventListener('click', () => {
     if (!st.voices) return;

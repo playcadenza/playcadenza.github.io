@@ -2,7 +2,7 @@
 /* Нотная запись: большой нотный стан (или один стан), SVG. */
 (function () {
   const H = window.H;
-  const SP = 9;
+  const SP = 9, ACY = 0;
   const TOP = { treble: 38, bass: 26 };
   const ACCG = { '-2': '𝄫', '-1': '♭', '0': '♮', '1': '♯', '2': '𝄪' };
   const SIGPOS = {
@@ -69,7 +69,7 @@
   /* sc: {key, meter, pickup, total, staves:[{clef}], voices:[{notes,staff,stem}], labels:[{t,text}], keyName, keyMarks, marks:[{t,text}], figs:[{t,text}]} */
   H.drawScore = (el, sc) => {
     const cs = getComputedStyle(el);
-    const W = Math.max(300, (el.clientWidth || 700) - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0) - 2);
+    let W = Math.max(300, (el.clientWidth || 700) - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0) - 2);
     const M = (sc.meter.num * 16) / sc.meter.den, pk = sc.pickup || 0, total = Math.max(sc.total, 1);
     const bars = [];
     for (let b = pk > 0 ? pk : M; b < total - 1e-6; b += M) bars.push(b);
@@ -81,16 +81,17 @@
       const list = [];
       v.notes.forEach((n, ni) => {
         const ps = pieces(n.start, n.dur, bars);
-        ps.forEach((p, k) => list.push({ ...n, start: p.start, dur: p.dur, vi, ni, staff: v.staff, stem: v.stem, tie: k < ps.length - 1, cont: k > 0 }));
+        ps.forEach((p, k) => list.push({ ...n, dim: v.dim, at0: n.start, start: p.start, dur: p.dur, vi, ni, staff: v.staff, stem: v.stem, tie: k < ps.length - 1, cont: k > 0 }));
       });
       list.forEach((c, i) => (c.next = list[i + 1]));
       let at = 0;
-      const gap = (f, to) => { if (to - f > 0.01) pieces(f, to - f, bars).forEach(p => rests.push({ rest: true, start: p.start, dur: p.dur, staff: v.staff, stem: v.stem })); };
+      const gap = (f, to) => { if (to - f > 0.01) pieces(f, to - f, bars).forEach(p => rests.push({ rest: true, vi, dim: v.dim, sel: v.selRest != null && p.start >= v.selRest - 0.01 && v.selRest >= f - 0.01 && p.start < v.selRest + 0.01, start: p.start, dur: p.dur, staff: v.staff, stem: v.stem })); };
       v.notes.forEach(n => { gap(at, n.start); at = Math.max(at, n.start + n.dur); });
-      if (v.notes.length) gap(at, total);
+      if (sc.edit) gap(at, v.end); else if (v.notes.length) gap(at, total);
       chunks.push(...list);
     });
-    const evT = [...labels, ...figs, ...marks].map(l => l.t);
+    const curT = sc.edit && sc.cursor != null ? sc.cursor : null, atEnd = curT != null && curT >= sc.total - 0.01;
+    const evT = [...labels, ...figs, ...marks].map(l => l.t).concat(curT != null && !atEnd ? [curT] : []);
     const meas = [];
     for (let i = 0; i < edges.length - 1; i++) {
       const a = edges[i], b = edges[i + 1];
@@ -114,39 +115,41 @@
       let w = 14;
       m.ons.forEach((t, j) => {
         const nx = j + 1 < m.ons.length ? m.ons[j + 1] : m.b;
-        if (m.ch.some(c => c.start === t && c.acc != null)) w += 10;
+        if (m.ch.some(c => c.start === t && c.acc != null)) w += 13;
         m.xs.push(w);
         w += 16 + 12 * Math.sqrt(Math.max(nx - t, 0.5));
       });
       m.w = Math.max(w, 30);
     }
-    const sigW = Math.abs(sc.key.sig) * 8.5;
+    const sigW = Math.abs(sc.key.sig) * 10;
     const H0 = 44 + sigW + 26, H1 = 44 + sigW + 6;
     const sys = [];
     let cur = [], used = 0, hw = H0;
     for (const m of meas) {
-      if (cur.length && used + m.w > W - hw - 10) { sys.push({ ms: cur, hdr: hw, used }); cur = []; used = 0; hw = H1; }
+      if (!sc.edit && cur.length && used + m.w > W - hw - 10) { sys.push({ ms: cur, hdr: hw, used }); cur = []; used = 0; hw = H1; }
       cur.push(m); used += m.w;
     }
     if (cur.length) sys.push({ ms: cur, hdr: hw, used, last: true });
 
+    const TAIL = sc.edit ? 56 : 0;
+    if (sc.edit) W = Math.max(W, sys[0].hdr + (sc.total > 0 ? sys[0].used : 0) + TAIL + 10);
     const grand = staves.length === 2;
     const top0 = marks.length ? 52 : 40;
     const gap = grand ? 8 * SP : 0;
     // низкие ноты со штилем вниз отодвигают подписи
     const lowP = Math.max(0, ...chunks.filter(c => c.staff === staves.length - 1).map(c => TOP[staves[c.staff].clef] - H.dia(c) - 6 + (c.stem === 'down' ? 1 : -5)));
     const push = labels.length || figs.length ? Math.min(40, lowP * SP / 2) : Math.max(0, lowP * SP / 2 - 12);
-    const below = (labels.length || figs.length ? 64 : 36) + push;
+    const below = (labels.length && (sc.keyMarks || []).length ? 74 : labels.length || figs.length ? 64 : (sc.keyMarks || []).length ? 54 : 36) + push;
     const sysH = top0 + 4 * SP + (grand ? gap + 4 * SP : 0) + below;
     let svg = '';
     const ties = [];
     sys.forEach((S, si) => {
       const y = si * sysH;
       const avail = W - S.hdr - 10;
-      const k = S.last ? Math.min(avail / S.used, sys.length === 1 ? 2.4 : 1.3) : avail / S.used;
+      const k = sc.edit ? 1 : S.last ? Math.min(avail / S.used, sys.length === 1 ? 2.4 : 1.3) : avail / S.used;
       const stY = staves.map((_, i) => y + top0 + i * (4 * SP + gap));
       const lastY = stY[stY.length - 1] + 4 * SP;
-      const x0 = 4, x1 = S.hdr + S.used * k;
+      const x0 = 4, x1 = sc.edit ? W - 6 : S.hdr + S.used * k;
       S.x1 = x1;
       staves.forEach((st, i) => {
         for (let l = 0; l < 5; l++) svg += `<line x1="${x0}" x2="${x1}" y1="${stY[i] + l * SP}" y2="${stY[i] + l * SP}" class="sl"/>`;
@@ -156,7 +159,7 @@
         for (let j = 0; j < Math.abs(sc.key.sig); j++) {
           const [stp, oc] = sp[j];
           const yy = stY[i] + (TOP[st.clef] - (oc * 7 + stp)) * SP / 2;
-          svg += `<text x="${x0 + 40 + j * 8.5}" y="${yy}" class="acc">${sc.key.sig > 0 ? '♯' : '♭'}</text>`;
+          svg += `<text x="${x0 + 40 + j * 10}" y="${yy + ACY}" class="acc">${sc.key.sig > 0 ? '♯' : '♭'}</text>`;
         }
         if (si === 0) {
           const tx = x0 + 44 + sigW + 6;
@@ -165,17 +168,19 @@
       });
       svg += `<line x1="${x0}" x2="${x0}" y1="${stY[0]}" y2="${lastY}" class="bl"/>`;
       if (grand) svg += `<path d="M${x0 - 1} ${stY[0]} q-6 ${(lastY - stY[0]) / 4} 0 ${(lastY - stY[0]) / 2} q-6 ${(lastY - stY[0]) / 4} 0 ${(lastY - stY[0]) / 2}" class="brace"/>`;
-      const yL = lastY + 44 + push;
+      const yL = lastY + (sc.edit ? (figs.length ? 34 : 14) : 44) + push;
       if (si === 0 && sc.keyName && labels.length) svg += `<text x="${S.hdr - 8}" y="${yL}" class="kn" text-anchor="end">${esc(sc.keyName)}:</text>`;
+      const cursor = cx => `<line x1="${cx}" x2="${cx}" y1="${stY[0] - 12}" y2="${lastY + 12}" class="cursor"/>`;
       let x = S.hdr;
       for (const m of S.ms) {
         m.ons.forEach((t, j) => {
           const cx = x + m.xs[j] * k;
           svg += `<rect class="col" data-t="${t}" x="${cx - 13}" y="${stY[0] - 14}" width="26" height="${lastY - stY[0] + 28}" rx="5"/>`;
           for (const l of labels) if (l.t === t) svg += label(cx, yL, l.text);
-          for (const f of figs) if (f.t === t) svg += `<text x="${cx}" y="${lastY + 22 + push}" class="fig" text-anchor="middle">${esc(f.text)}</text>`;
+          for (const f of figs) if (f.t === t) svg += drawFig(f.text, cx, lastY + 24 + push);
           for (const km of sc.keyMarks || []) if (km.t === t) svg += `<text x="${cx - 12}" y="${yL + 20}" class="kn">${esc(km.text)}</text>`;
           for (const mk of marks) if (mk.t === t) svg += `<g class="mark"><circle cx="${cx}" cy="${stY[0] - 26}" r="10"/><text x="${cx}" y="${stY[0] - 22}" text-anchor="middle">${esc(mk.text)}</text></g>`;
+          if (t === curT && !atEnd) svg += cursor(cx - 15);
           const here = m.ch.filter(c => c.start === t);
           for (const c of here) {
             const st = staves[c.staff];
@@ -189,11 +194,15 @@
             c.x = cxn; c.y = yy; c.sys = si;
             c.p = p; c.sy = stY[c.staff];
           }
-          for (const r of m.rs) if (r.start === t) svg += drawRest(r, cx, stY[r.staff]);
+          for (const r of m.rs) if (r.start === t) { const g = drawRest(r, cx, stY[r.staff]); svg += sc.edit ? `<g class="nt${r.sel ? ' sel' : ''}${r.dim ? ' dim' : ''}" data-v="${r.vi}" data-at="${r.start}"><rect x="${cx - 13}" y="${stY[r.staff] - 4}" width="26" height="${4 * SP + 8}" rx="6" class="hit"/>${g}</g>` : g; }
         });
         x += m.w * k;
         const end = m === meas[meas.length - 1];
-        if (end) svg += `<line x1="${x - 5}" x2="${x - 5}" y1="${stY[0]}" y2="${lastY}" class="bl"/><line x1="${x - 1}" x2="${x - 1}" y1="${stY[0]}" y2="${lastY}" class="bl thick"/>`;
+        if (sc.edit) {
+          const full = Math.abs(((sc.total - pk) / M) % 1) < 0.001 || sc.total === pk;
+          if (sc.total > 0 && (!end || full)) svg += `<line x1="${x}" x2="${x}" y1="${stY[0]}" y2="${lastY}" class="bl"/>`;
+          if (end && (atEnd || !sc.total) && curT != null) svg += cursor(sc.total > 0 ? x + 16 : S.hdr + 10);
+        } else if (end) svg += `<line x1="${x - 5}" x2="${x - 5}" y1="${stY[0]}" y2="${lastY}" class="bl"/><line x1="${x - 1}" x2="${x - 1}" y1="${stY[0]}" y2="${lastY}" class="bl thick"/>`;
         else svg += `<line x1="${x}" x2="${x}" y1="${stY[0]}" y2="${lastY}" class="bl"/>`;
       }
     });
@@ -209,6 +218,12 @@
     const h = sys.length * sysH;
     el.innerHTML = `<svg class="score" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" role="img" aria-label="Нотная запись">${svg}${ties.join('')}</svg>`;
   };
+
+  // цифровка столбиком, как в учебнике
+  function drawFig(f, x, y) {
+    const rows = String(f).match(/[b#♭♯]?\d|[b#♭♯]/g) || [];
+    return rows.map((r, i) => `<text x="${x}" y="${y + i * 13}" class="fig" text-anchor="middle">${r.replace('b', '♭').replace('#', '♯')}</text>`).join('');
+  }
 
   const RG = { 16: '𝄻', 8: '𝄼', 4: '𝄽', 2: '𝄾', 1: '𝄿' };
   function drawRest(r, x, sy) {
@@ -276,7 +291,7 @@
     let s = '';
     if (p < -1) for (let q = -2; q >= p; q -= 2) s += `<line x1="${x - 9}" x2="${x + 9}" y1="${sy + q * SP / 2}" y2="${sy + q * SP / 2}" class="sl"/>`;
     if (p > 9) for (let q = 10; q <= p; q += 2) s += `<line x1="${x - 9}" x2="${x + 9}" y1="${sy + q * SP / 2}" y2="${sy + q * SP / 2}" class="sl"/>`;
-    if (c.acc != null) s += `<text x="${x - 16}" y="${y + 4}" class="acc">${ACCG[c.acc]}</text>`;
+    if (c.acc != null) s += `<text x="${x - 19}" y="${y + ACY}" class="acc">${ACCG[c.acc]}</text>`;
     const d = c.vd, hollow = d >= 8, whole = d >= 16;
     if (whole) s += `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.3" class="hh"/>`;
     else s += `<ellipse cx="${x}" cy="${y}" rx="5.6" ry="4" transform="rotate(-20 ${x} ${y})" class="${hollow ? 'hh' : 'hf'}"/>`;
@@ -285,15 +300,64 @@
       const nf = flags ? (d < 2 ? 2 : d < 4 ? 1 : 0) : 0;
       for (let f = 0; f < nf; f++) {
         const fy = up ? c.ey + f * 7 : c.ey - f * 7, sx = c.sx;
-        s += up ? `<path d="M${sx} ${fy} C${sx + 2} ${fy + 8} ${sx + 10} ${fy + 10} ${sx + 7} ${fy + 19}" class="flag"/>`
-          : `<path d="M${sx} ${fy} C${sx + 2} ${fy - 8} ${sx + 10} ${fy - 10} ${sx + 7} ${fy - 19}" class="flag"/>`;
+        const v = up ? 1 : -1;
+        s += `<path d="M${sx} ${fy} c${0.6} ${7 * v} ${9.5} ${9 * v} ${8} ${21 * v} c${-0.6} ${-7 * v} ${-3.5} ${-9.5 * v} ${-8} ${-11 * v} Z" class="hf"/>`;
       }
     }
     if (d === 12 || d === 6 || d === 3 || d === 1.5) s += `<circle cx="${x + 10}" cy="${y + (p % 2 === 0 ? -SP / 2 : 0)}" r="1.7" class="hf"/>`;
+    if (c.nct && !c.cont) s += `<text x="${x}" y="${up ? Math.min(c.ey, y) - 5 : y - 11}" class="nct" text-anchor="middle">+</text>`;
     if (!pick) return s;
-    const cls = 'nt' + (c.doubt ? ' dbt' : '') + (c.sel ? ' sel' : '');
-    return `<g class="${cls}" data-v="${c.vi}" data-n="${c.ni}"><rect x="${x - 11}" y="${y - 11}" width="22" height="22" rx="6" class="hit"/>${s}${c.doubt && !c.cont ? `<text x="${x}" y="${whole ? y - 12 : up ? Math.min(c.ey, y) - 5 : Math.max(c.ey, y) + 14}" class="q" text-anchor="middle">?</text>` : ''}</g>`;
+    const cls = 'nt' + (c.dim ? ' dim' : '') + (c.doubt ? ' dbt' : '') + (c.sel ? ' sel' : '');
+    return `<g class="${cls}" data-v="${c.vi}" data-n="${c.ni}" data-at="${c.at0}"><rect x="${x - 11}" y="${y - 11}" width="22" height="22" rx="6" class="hit"/>${s}${c.doubt && !c.cont ? `<text x="${x}" y="${whole ? y - 12 : up ? Math.min(c.ey, y) - 5 : Math.max(c.ey, y) + 14}" class="q" text-anchor="middle">?</text>` : ''}</g>`;
   }
+
+  /* значки длительностей для кнопок: те же ноты, что на стане */
+  H.noteIcon = (d, r) => {
+    let g;
+    if (d === 'rest') g = drawRest({ dur: r }, 14, 11);
+    else if (d === 'dot') g = drawNote({ x: 10, y: 40, p: 4, up: true, sx: 15.2, ey: 7, vd: 4 }, true) + '<circle cx="22" cy="38" r="2.600" class="hf"/>';
+    else if (d === 'tri') g = [4, 14, 24].map(x => `<ellipse cx="${x}" cy="41" rx="4" ry="3" transform="rotate(-20 ${x} 41)" class="hf"/><line x1="${x + 3.6}" x2="${x + 3.6}" y1="41" y2="20" class="stem"/>`).join('') + '<path d="M7 18h21.200v4H7z" class="hf"/><text x="17.500" y="13" class="tri" text-anchor="middle">3</text>';
+    else g = drawNote(d === 16 ? { x: 15, y: 27, p: 4, vd: 16 } : { x: d < 4 ? 10 : 12, y: 40, p: 4, up: true, sx: d < 4 ? 15.2 : 17.2, ey: 5, vd: d }, true);
+    if (d === 'rest' || d === 16) g = `<g transform="translate(-5.500 -9) scale(1.35)">${g}</g>`;
+    return `<svg class="score ico" viewBox="0 0 30 48" aria-hidden="true">${g}</svg>`;
+  };
+
+  /* решение картинкой: рисуем те же элементы на холсте, всегда чёрным по белому */
+  H.toImage = async (el, title) => {
+    const svg = el.querySelector('svg.score'), root = document.documentElement, was = root.dataset.theme;
+    const W = svg.width.baseVal.value, h = svg.height.baseVal.value, k = 3, top = title ? 40 : 12;
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = (W + 24) * k; c.height = (h + top + 8) * k;
+    g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, W + 24, h + top + 8);
+    root.dataset.theme = 'light';
+    if (title) { g.fillStyle = '#111113'; g.font = '600 16px "Golos Text",sans-serif'; g.fillText(title, 16, 26); }
+    g.translate(12, top);
+    for (const e of svg.querySelectorAll('line,rect,circle,ellipse,path,text')) {
+      const s = getComputedStyle(e), n = a => +e.getAttribute(a) || 0;
+      if (e.matches('.col,.hit,.cursor')) continue;
+      g.save(); g.globalAlpha = +s.opacity;
+      const p = new Path2D(e.tagName === 'path' ? e.getAttribute('d') : undefined);
+      if (e.tagName === 'line') { p.moveTo(n('x1'), n('y1')); p.lineTo(n('x2'), n('y2')); }
+      if (e.tagName === 'rect') p.rect(n('x'), n('y'), n('width'), n('height'));
+      if (e.tagName === 'circle') p.arc(n('cx'), n('cy'), n('r'), 0, 7);
+      if (e.tagName === 'ellipse') p.ellipse(n('cx'), n('cy'), n('rx'), n('ry'), e.hasAttribute('transform') ? -Math.PI / 9 : 0, 0, 7);
+      if (e.tagName === 'text') {
+        g.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; g.fillStyle = s.fill;
+        g.textAlign = s.textAnchor === 'middle' ? 'center' : s.textAnchor === 'end' ? 'right' : 'left';
+        g.textBaseline = s.dominantBaseline === 'central' ? 'middle' : 'alphabetic';
+        g.fillText(e.textContent, n('x'), n('y'));
+      } else {
+        if (s.fill !== 'none' && e.tagName !== 'line') { g.fillStyle = s.fill; g.fill(p); }
+        if (s.stroke !== 'none') { g.strokeStyle = s.stroke; g.lineWidth = parseFloat(s.strokeWidth); g.stroke(p); }
+      }
+      g.restore();
+    }
+    if (was) root.dataset.theme = was; else delete root.dataset.theme;
+    const b = await new Promise(r => c.toBlob(r, 'image/png')), f = new File([b], 'Cadenza.png', { type: 'image/png' });
+    if (navigator.maxTouchPoints && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') throw e; } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Cadenza.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
 
   H.highlight = (el, t) => {
     el.querySelectorAll('rect.col.on').forEach(r => r.classList.remove('on'));

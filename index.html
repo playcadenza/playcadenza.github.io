@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cadenza</title>
 <meta name="claude:search" content="Решебник задач по гармонии: гармонизация мелодии, баса и цифровки в четырёхголосии в трёх вариантах с подписями функций, нотами и прослушиванием. Распознаёт музыкальные диктанты по записи: одноголосные, двухголосные, трёхголосные, гармонические и ритмические. Есть уроки по темам курса гармонии, проверка своего решения (параллельные квинты и октавы, удвоения, вводный тон) и анализ аккордов. Похоже на задачник по гармонии и интерактивный тренажёр голосоведения.">
-<link rel="stylesheet" href="css/app.css">
 <meta name="description" content="Задачи по гармонии, диктанты по записи, уроки и проверка голосоведения.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
@@ -14,8 +13,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 320 170">
+  <g class="s-l"><path pathLength="1" d="M10 60H310"/><path pathLength="1" d="M10 72H310"/><path pathLength="1" d="M10 84H310"/><path pathLength="1" d="M10 96H310"/><path pathLength="1" d="M10 108H310"/></g>
+  <g class="s-n"><g><ellipse cx="62" cy="66" rx="7.500" ry="5.400" transform="rotate(-20 62 66)"/><path d="M55 67V109"/></g><g><ellipse cx="116" cy="72" rx="7.500" ry="5.400" transform="rotate(-20 116 72)"/><path d="M109 73V115"/></g><g><ellipse cx="170" cy="84" rx="7.500" ry="5.400" transform="rotate(-20 170 84)"/><path d="M163 85V127"/></g><g class="o"><ellipse cx="244" cy="78" rx="9" ry="6"/></g></g>
+  <g class="s-f"><path pathLength="1" d="M222 48A22 22 0 0 1 266 48"/><circle cx="244" cy="43" r="3.600"/></g>
+</svg><b>Cadenza</b></div>
+<script>{const s=document.getElementById('splash'),x=()=>{s.classList.add('out');setTimeout(()=>s.remove(),450)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)s.remove();else{s.onclick=x;setTimeout(x,2150)}}</script>
 <header class="band">
   <a class="brand" href="#solve">Cadenza</a>
   <nav id="nav" aria-label="Разделы">
@@ -36,7 +42,7 @@
       <h1>Задача</h1><p>Мелодия, бас или цифровка — в четыре голоса, тремя вариантами.</p>
     </div>
   </div>
-  <div class="grid">
+  <div class="grid edit">
     <form class="panel" id="task" autocomplete="off">
       <div class="seg" role="radiogroup" aria-label="Что дано">
         <label><input type="radio" name="given" id="g-melody" value="melody" checked><span>Мелодия</span></label>
@@ -50,20 +56,17 @@
       </div>
       <label class="f" for="topic">Пройденная тема</label>
       <select id="topic"></select>
-      <label class="f" for="notes">Ноты</label>
-      <textarea id="notes" spellcheck="false" placeholder="e5/4 d5 c5 g5 | a5/4 g5 f5 e5 | ..."></textarea>
-      <div class="tools" id="tools" aria-label="Длительность и знаки"></div>
-      <div class="piano" id="piano"></div>
-      <p class="hint">Клавиши вводят ноты с выбранной длительностью. Текстом: <code>c5/4</code>, <code>f#4/8</code>, <code>bb3/2.</code>, неаккордовый звук — <code>*</code>, цифровка — <code>g2:65</code>, смена тональности — <code>[G]</code>.</p>
+      <div id="ed"></div>
+      <textarea id="notes" hidden></textarea>
       <div class="btns">
         <button class="btn pri" type="submit" id="solveBtn">Решить</button>
         <select id="example" aria-label="Пример задачи" style="width:auto;flex:1 1 190px"></select>
         <button class="btn" type="button" id="clearBtn">Очистить</button>
       </div>
-      <p class="errs" id="parseErr"></p>
+      <p class="errs" id="solveErr"></p>
     </form>
     <div>
-      <div class="paper" id="preview"><div class="empty">Здесь появятся введённые ноты</div></div>
+      <div class="paper wide" id="wait"><div class="empty">Введите ноты и нажмите «Решить». Здесь появятся три варианта.</div></div>
       <div id="result" hidden>
         <div class="tabs" id="vtabs" role="tablist"></div>
         <div class="paper" id="score"></div>
@@ -72,12 +75,11 @@
           <button class="btn" type="button" id="stopBtn">■ Стоп</button>
           <label for="tempo" class="note">Темп</label><input type="range" id="tempo" min="40" max="140" value="72">
           <span class="note" id="tempoVal">72</span>
-          <button class="btn" type="button" id="copyBtn">Копировать решение</button>
+          <button class="btn" type="button" id="imgBtn">Сохранить картинкой</button>
         </div>
         <div id="checkBox"></div>
         <ol class="ex" id="explain"></ol>
       </div>
-      <p class="errs" id="solveErr"></p>
     </div>
   </div>
 </section>
@@ -127,10 +129,10 @@
           <label for="d-tempo" class="note">Темп</label><input type="range" id="d-tempo" min="30" max="200" value="72"><span class="note" id="d-tempoVal">72</span>
         </div>
         <div class="bar"><span class="note">Длительности:</span><button class="btn sm" type="button" data-x="2">вдвое крупнее</button><button class="btn sm" type="button" data-x="0.5">вдвое мельче</button></div>
-        <h3 class="sub">Ноты текстом</h3>
-        <div class="voices" id="d-voices"></div>
+        <details id="d-more"><summary>Исправить длительности, добавить или удалить ноты</summary><div id="d-ed"></div></details>
+        <div id="d-voices" hidden></div>
         <p class="errs" id="d-verr"></p>
-        <div class="btns"><button class="btn" type="button" id="d-copy">Копировать</button><button class="btn" type="button" data-send="melody">Гармонизовать мелодию</button><button class="btn" type="button" data-send="bass">Гармонизовать бас</button><button class="btn" type="button" data-send="a">Анализ гармонии</button><button class="btn" type="button" data-send="t">Проверить голосоведение</button></div>
+        <div class="btns"><button class="btn" type="button" id="d-img">Сохранить картинкой</button><button class="btn" type="button" data-send="melody">Гармонизовать мелодию</button><button class="btn" type="button" data-send="bass">Гармонизовать бас</button><button class="btn" type="button" data-send="a">Анализ гармонии</button><button class="btn" type="button" data-send="t">Проверить голосоведение</button></div>
       </div>
       <div class="panel tips" id="d-tips">
         <h2>Чтобы ошибок было меньше</h2>
@@ -159,7 +161,7 @@
 
 <section class="view" id="v-teacher">
   <div class="lead"><div><h1>Проверка</h1><p>Впишите своё решение — ошибки голосоведения будут отмечены на нотах.</p></div></div>
-  <div class="grid">
+  <div class="grid edit">
     <form class="panel" id="tform" autocomplete="off"></form>
     <div><div class="paper" id="tscore"><div class="empty">Здесь появится ваше решение с отметками ошибок</div></div><div id="tout"></div></div>
   </div>
@@ -167,7 +169,7 @@
 
 <section class="view" id="v-analysis">
   <div class="lead"><div><h1>Анализ</h1><p>Функции, обращения и соединения в вашем четырёхголосии.</p></div></div>
-  <div class="grid">
+  <div class="grid edit">
     <form class="panel" id="aform" autocomplete="off"></form>
     <div><div class="paper" id="ascore"><div class="empty">Здесь появится анализ</div></div><div id="aout"></div></div>
   </div>
@@ -184,23 +186,25 @@
 
 <section class="view help" id="v-help">
   <div class="lead"><div><h1>Справка</h1></div></div>
-  <h2>Ноты</h2>
-  <p>Нота пишется буквой, знаком, октавой и длительностью: <code>c5/4</code> — до второй октавы, четверть. Можно по-русски: <code>до5/4</code>, <code>фа#4/8</code>. Знаки: <code>#</code> диез, <code>b</code> бемоль, <code>x</code> или <code>##</code> дубль-диез, <code>bb</code> дубль-бемоль. Си — <code>b</code> или <code>h</code>, си-бемоль — <code>bb</code>.</p>
-  <p>Длительности: <code>/1</code> целая, <code>/2</code> половинная, <code>/4</code> четверть, <code>/8</code> восьмая, <code>/16</code> шестнадцатая, точка — <code>/2.</code>, триоль — <code>/8t</code>. Пауза — <code>r/4</code>. Лига — <code>~</code>: <code>c5/2~ c5/8</code>. Если длительность или октава не указаны, берутся от предыдущей ноты (октава — ближайшая к ней).</p>
-  <div class="tbl"><table><thead><tr><th>Октава в задачнике</th><th>Номер</th><th>Пример</th></tr></thead><tbody>
-    <tr><td>Большая</td><td>2</td><td><code>c2</code> — до большой октавы</td></tr>
-    <tr><td>Малая</td><td>3</td><td><code>g3</code> — соль малой</td></tr>
-    <tr><td>Первая</td><td>4</td><td><code>c4</code> — до первой октавы</td></tr>
-    <tr><td>Вторая</td><td>5</td><td><code>e5</code> — ми второй</td></tr>
-  </tbody></table></div>
-  <h2>Такты, затакт, неаккордовые звуки</h2>
-  <p>Тактовая черта — <code>|</code>. Если в поле «Затакт» стоит «авто», затакт определяется по первой тактовой черте. Проходящие и вспомогательные звуки отмечайте звёздочкой: <code>e5/8*</code> — они не гармонизуются, остальные голоса выдерживают аккорд.</p>
+  <h2>Как вводить ноты</h2>
+  <ul>
+    <li>Выберите длительность и нажимайте клавиши: ноты встают на стан, тактовые черты ставятся сами по размеру.</li>
+    <li>Клавиатуру можно листать пальцем или стрелками. Название октавы написано над ней.</li>
+    <li>Ошиблись — нажмите на ноту на стане и выберите другую клавишу или длительность. Кнопка со стрелкой отменяет последнее действие.</li>
+    <li>«Вставить после» добавляет ноты в середину. «Готово» возвращает в конец.</li>
+    <li>Кнопка вида «= ре♭» рядом с названием ноты меняет написание звука: до-диез на ре-бемоль и обратно.</li>
+    <li>«Лига» продлевает ноту на выбранную длительность.</li>
+  </ul>
+  <h2>Неаккордовые звуки</h2>
+  <p>Проходящие и вспомогательные звуки отмечайте кнопкой «Неаккордовый»: над нотой появится «+». Они не гармонизуются, остальные голоса выдерживают аккорд.</p>
   <h2>Цифровка</h2>
-  <p>Выберите «Цифровка» и пишите цифру после двоеточия: <code>g2:7</code>, <code>b2:65</code>, <code>d3:43</code>, <code>f3:2</code>, <code>e3:6</code>, <code>g2:64</code>. Без цифры — трезвучие в основном виде. Знак в цифровке (<code>:b6</code>, <code>:7#</code>, <code>:b</code>) требует альтерированного аккорда: s в мажоре, DD, N6.</p>
+  <p>Выберите «Цифровка», введите ноту баса и нажмите цифру под ней. Без цифры — трезвучие в основном виде. Знак ♯ или ♭ в цифровке требует альтерированного аккорда: минорной субдоминанты в мажоре, DD, N6.</p>
   <h2>Модуляции</h2>
-  <p>Перед звуком, с которого начинается новая тональность, поставьте её в квадратных скобках: <code>[G]</code>, <code>[e]</code>, <code>[Fis]</code>, <code>[B]</code> (си-бемоль мажор), <code>[es]</code>.</p>
+  <p>Нажмите на ноту, с которой начинается новая тональность, и выберите её кнопкой «Модуляция».</p>
   <h2>Диктанты</h2>
-  <p>Выберите вид диктанта, загрузите запись и нажмите «Распознать». Нажмите на ноту, чтобы сдвинуть её кнопками или стрелками ↑ ↓ (с Shift — на октаву). Размер и тональность можно поменять уже после распознавания: ноты перепишутся сразу. Готовый диктант передаётся в решебник, анализ или проверку голосоведения.</p>
+  <p>Выберите вид диктанта, загрузите запись и нажмите «Распознать». Нажмите на ноту, чтобы сдвинуть её кнопками. Длительности правятся ниже, под нотами. Размер и тональность можно поменять уже после распознавания: ноты перепишутся сразу. Готовый диктант передаётся в решебник, анализ или проверку голосоведения.</p>
+  <h2>Звук</h2>
+  <p>Звучит рояль Yamaha C5 из открытого набора записей Salamander Grand Piano, автор Alexander Holm.</p>
   <h2>Обозначения</h2>
   <p>T, S, D — главные функции (в миноре t, s), K64 — кадансовый квартсекстаккорд, II, III, VI, VII — побочные ступени, DD — двойная доминанта, N6 — неаполитанский секстаккорд, D7/II — побочная доминанта к II ступени. Цифры: 6 — секстаккорд, 64 — квартсекстаккорд, 7 — септаккорд, 65, 43, 2 — его обращения.</p>
   <h2>Какие правила соблюдаются</h2>
@@ -219,10 +223,12 @@
 <script src="js/solver.js"></script>
 <script src="js/render.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/editor.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/app.js"></script>
 <script src="js/dictation.js"></script>
 <script src="js/dictui.js"></script>
+<script src="js/piano.js" async></script>
 <script src="pwa.js"></script>
 </body>
 </html>
