@@ -199,7 +199,7 @@
       <h3>Пример: ${GN[ex.given].toLowerCase()} в ${esc(t.key.name)}</h3>
       <div class="paper" id="lgiven"></div><h3>Решение</h3>
       <div class="paper" id="lscore"></div>
-      <div class="bar"><button class="btn" type="button" id="lplay">▶︎ Слушать</button><button class="btn" type="button" id="lstop">■ Стоп</button><button class="btn pri" type="button" id="lopen">Открыть в решебнике</button></div>
+      <div class="bar"><button class="btn" type="button" id="lplay"><svg class="bi" aria-hidden="true"><use href="#i-play"/></svg>Слушать</button><button class="btn" type="button" id="lstop"><svg class="bi" aria-hidden="true"><use href="#i-stop"/></svg>Стоп</button><button class="btn pri" type="button" id="lopen">Открыть в решебнике</button></div>
       <div id="lcheck"></div><ol class="ex" id="lexp"></ol>`;
     drawGiven($('#lgiven'), t);
     const r = H.solve(t, 'mid', []);
@@ -221,7 +221,7 @@
       <div><label class="f" for="${p}-meter">Размер</label><select id="${p}-meter">${meterOptions()}</select></div>
       <div><label class="f" for="${p}-pickup">Затакт</label><select id="${p}-pickup">${pickOptions()}</select></div></div>
       <div id="${p}-ed"></div>${['s', 'a', 't', 'b'].map(v => `<textarea id="${p}-${v}" hidden></textarea>`).join('')}
-      <div class="btns"><button class="btn pri" type="submit">${btn}</button><button class="btn" type="button" id="${p}-ex">Пример</button><button class="btn" type="button" id="${p}-play">▶︎ Слушать</button></div><p class="errs" id="${p}-err"></p>`;
+      <div class="btns"><button class="btn pri" type="submit">${btn}</button><button class="btn" type="button" id="${p}-ex">Пример</button><button class="btn" type="button" id="${p}-play"><svg class="bi" aria-hidden="true"><use href="#i-play"/></svg>Слушать</button></div><p class="errs" id="${p}-err"></p>`;
     const e = H.Editor($(`#${p}-ed`), { areas: ['s', 'a', 't', 'b'].map(v => $(`#${p}-${v}`)), refs: [71, 65, 57, 48], names: ['Сопрано', 'Альт', 'Тенор', 'Бас'], staff: [0, 0, 1, 1], stems: ['up', 'down', 'up', 'down'], clefs: () => [{ clef: 'treble' }, { clef: 'bass' }], env: envOf(`#${p}-key`, `#${p}-meter`, `#${p}-pickup`) });
     ['key', 'meter', 'pickup'].forEach(x => $(`#${p}-${x}`).addEventListener('change', () => e.redraw()));
     return e;

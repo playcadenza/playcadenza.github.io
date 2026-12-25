@@ -72,17 +72,17 @@
     catch (e) { micOff(e.name === 'NotFoundError' ? 'Микрофон не найден. Загрузите запись файлом.' : 'Микрофон здесь недоступен. Запишите диктант диктофоном и загрузите файл.'); return; }
     const parts = [], t0 = Date.now();
     rec = new MediaRecorder(s);
-    const tick = setInterval(() => say(`● Идёт запись: ${Math.floor((Date.now() - t0) / 1000)} с`), 250);
+    const tick = setInterval(() => say(`Идёт запись: ${Math.floor((Date.now() - t0) / 1000)} с`), 250);
     rec.ondataavailable = e => e.data.size && parts.push(e.data);
     rec.onstop = async () => {
       clearInterval(tick); s.getTracks().forEach(t => t.stop());
       const mt = rec.mimeType; rec = null;
-      $('#d-mic').textContent = '● Записать'; $('#d-mic').classList.remove('live');
+      $('#d-mic').innerHTML = '<svg class="bi" aria-hidden="true"><use href="#i-rec"/></svg>Записать'; $('#d-mic').classList.remove('live');
       try { setAudio(await decode(await new Blob(parts, { type: mt }).arrayBuffer()), 'Запись с микрофона'); }
       catch (e) { say('Запись не получилась. Попробуйте ещё раз или загрузите файл.', true); }
     };
     rec.start();
-    $('#d-mic').textContent = '■ Остановить'; $('#d-mic').classList.add('live');
+    $('#d-mic').innerHTML = '<svg class="bi" aria-hidden="true"><use href="#i-stop"/></svg>Остановить'; $('#d-mic').classList.add('live');
   });
 
   /* ---------- фрагменты ---------- */

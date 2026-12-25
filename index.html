@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-play" viewBox="0 0 16 16"><path d="M4.500 3.500v9l7.500-4.500z"/></symbol><symbol id="i-stop" viewBox="0 0 16 16"><rect x="3.500" y="3.500" width="9" height="9" rx="1"/></symbol><symbol id="i-rec" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.750"/></symbol></svg>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 320 170">
   <g class="s-l"><path pathLength="1" d="M10 60H310"/><path pathLength="1" d="M10 72H310"/><path pathLength="1" d="M10 84H310"/><path pathLength="1" d="M10 96H310"/><path pathLength="1" d="M10 108H310"/></g>
   <g class="s-n"><g><ellipse cx="62" cy="66" rx="7.500" ry="5.400" transform="rotate(-20 62 66)"/><path d="M55 67V109"/></g><g><ellipse cx="116" cy="72" rx="7.500" ry="5.400" transform="rotate(-20 116 72)"/><path d="M109 73V115"/></g><g><ellipse cx="170" cy="84" rx="7.500" ry="5.400" transform="rotate(-20 170 84)"/><path d="M163 85V127"/></g><g class="o"><ellipse cx="244" cy="78" rx="9" ry="6"/></g></g>
@@ -25,14 +26,14 @@
 <header class="band">
   <a class="brand" href="#solve">Cadenza</a>
   <nav id="nav" aria-label="Разделы">
-    <a href="#solve" data-v="solve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>Задача</a>
+    <a href="#solve" data-v="solve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.250 17.750V6.700a1.500 1.500 0 0 1 1.200-1.470l7.850-1.640a1.200 1.200 0 0 1 1.450 1.180V15.500"/><ellipse cx="6.500" cy="17.750" rx="2.750" ry="2.500"/><ellipse cx="17" cy="15.500" rx="2.750" ry="2.500"/></svg>Задача</a>
     <a href="#dictation" data-v="dictation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>Диктант</a>
-    <a href="#lessons" data-v="lessons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>Уроки</a>
+    <a href="#lessons" data-v="lessons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.600C10.200 5.200 7.400 4.600 4.700 4.900a1.300 1.300 0 0 0-1.200 1.300v10.900a1.300 1.300 0 0 0 1.400 1.300c2.700-.200 5.200.300 7.100 1.500 1.900-1.200 4.400-1.700 7.100-1.500a1.300 1.300 0 0 0 1.400-1.300V6.200a1.300 1.300 0 0 0-1.200-1.300C16.600 4.600 13.800 5.200 12 6.600zM12 6.600v13.300"/></svg>Уроки</a>
     <a href="#teacher" data-v="teacher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.900-5.300"/></svg>Проверка</a>
     <a href="#analysis" data-v="analysis" class="sec">Анализ</a>
     <a href="#tasks" data-v="tasks" class="sec">Мои задачи</a>
     <a href="#help" data-v="help" class="sec">Справка</a>
-    <a href="#more" data-v="more" class="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Ещё</a>
+    <a href="#more" data-v="more" class="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M8.200 12h.010M12 12h.010M15.800 12h.010" stroke-width="2.200"/></svg>Ещё</a>
   </nav>
 </header>
 <main>
@@ -71,10 +72,10 @@
         <div class="tabs" id="vtabs" role="tablist"></div>
         <div class="paper" id="score"></div>
         <div class="bar">
-          <button class="btn" type="button" id="playBtn">▶︎ Слушать</button>
-          <button class="btn" type="button" id="stopBtn">■ Стоп</button>
-          <label for="tempo" class="note">Темп</label><input type="range" id="tempo" min="40" max="140" value="72">
-          <span class="note" id="tempoVal">72</span>
+          <button class="btn" type="button" id="playBtn"><svg class="bi" aria-hidden="true"><use href="#i-play"/></svg>Слушать</button>
+          <button class="btn" type="button" id="stopBtn"><svg class="bi" aria-hidden="true"><use href="#i-stop"/></svg>Стоп</button>
+          <div class="tempo"><label for="tempo" class="note">Темп</label><input type="range" id="tempo" min="40" max="140" value="72">
+          <span class="note" id="tempoVal">72</span></div>
           <button class="btn" type="button" id="imgBtn">Сохранить картинкой</button>
         </div>
         <div id="checkBox"></div>
@@ -98,13 +99,13 @@
       </div>
       <h2>Запись</h2>
       <label class="drop" id="d-drop"><input type="file" id="d-file" accept="audio/*,video/mp4,video/quicktime,.mp3,.wav,.m4a,.ogg"><b>Выбрать файл</b><span>MP3, WAV, M4A или MP4</span></label>
-      <div class="btns"><button class="btn" type="button" id="d-mic">● Записать</button><button class="btn" type="button" id="d-example">Открыть пример</button></div>
+      <div class="btns"><button class="btn" type="button" id="d-mic"><svg class="bi" aria-hidden="true"><use href="#i-rec"/></svg>Записать</button><button class="btn" type="button" id="d-example">Открыть пример</button></div>
       <div id="d-audio" hidden>
         <canvas id="d-wave" height="84" aria-hidden="true"></canvas>
         <p class="hint" id="d-range"></p>
         <div class="two"><label class="note">Начало<input type="range" id="d-a" min="0" step="0.05" value="0"></label><label class="note">Конец<input type="range" id="d-b" min="0" step="0.05" value="0"></label></div>
         <div class="btns" id="d-frags"></div>
-        <div class="btns"><button class="btn sm" type="button" id="d-playrec">▶︎ Слушать</button><button class="btn sm" type="button" id="d-stoprec">■ Стоп</button></div>
+        <div class="btns"><button class="btn sm" type="button" id="d-playrec"><svg class="bi" aria-hidden="true"><use href="#i-play"/></svg>Слушать</button><button class="btn sm" type="button" id="d-stoprec"><svg class="bi" aria-hidden="true"><use href="#i-stop"/></svg>Стоп</button></div>
       </div>
       <h2>Если знаете, укажите</h2>
       <div class="row">
@@ -122,10 +123,10 @@
         <div class="paper" id="d-score" tabindex="0" aria-label="Записанный диктант"></div>
         <div id="d-edit"></div>
         <div class="bar">
-          <button class="btn" type="button" id="d-play">▶︎ Сыграть ноты</button>
-          <button class="btn" type="button" id="d-playrec2">▶︎ Включить запись</button>
-          <button class="btn" type="button" id="d-stop">■ Стоп</button>
-          <label for="d-tempo" class="note">Темп</label><input type="range" id="d-tempo" min="30" max="200" value="72"><span class="note" id="d-tempoVal">72</span>
+          <button class="btn" type="button" id="d-play"><svg class="bi" aria-hidden="true"><use href="#i-play"/></svg>Сыграть ноты</button>
+          <button class="btn" type="button" id="d-playrec2"><svg class="bi" aria-hidden="true"><use href="#i-play"/></svg>Включить запись</button>
+          <button class="btn" type="button" id="d-stop"><svg class="bi" aria-hidden="true"><use href="#i-stop"/></svg>Стоп</button>
+          <div class="tempo"><label for="d-tempo" class="note">Темп</label><input type="range" id="d-tempo" min="30" max="200" value="72"><span class="note" id="d-tempoVal">72</span></div>
         </div>
         <details id="d-more"><summary>Править ноты и длительности</summary><div id="d-ed"></div>
           <div class="btns"><button class="btn sm" type="button" data-x="2">Все длительности ×2</button><button class="btn sm" type="button" data-x="0.5">Все длительности ÷2</button></div></details>

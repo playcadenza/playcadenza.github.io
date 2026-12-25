@@ -12,8 +12,8 @@
   const WHITE = [0, 2, 4, 5, 7, 9, 11], LO = 2, HI = 6;
   const figParts = f => ({ s: /[b♭]/.test(f || '') ? 'b' : /[#♯]/.test(f || '') ? '#' : '', d: (f || '').replace(/\D/g, '') });
   const ICON = {
-    del: '<svg viewBox="0 0 28 24" aria-hidden="true"><path d="M9 4h15v16H9L2.500 12zM13 9l6 6M19 9l-6 6" class="ln"/></svg>',
-    undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h9a6 6 0 0 1 0 11H9" class="ln"/></svg>'
+    del: H.icon('M9.200 5.500h9.300A2.500 2.500 0 0 1 21 8v8a2.500 2.500 0 0 1-2.500 2.500H9.200a2.500 2.500 0 0 1-1.900-.900L3.400 13a1.600 1.600 0 0 1 0-2l3.900-4.600a2.500 2.500 0 0 1 1.900-.900zM11.700 9.600l4.800 4.800M16.500 9.600l-4.800 4.800'),
+    undo: H.icon('M8.400 4.500L4.200 8.700l4.200 4.200M4.400 8.700h10.200a5.200 5.200 0 0 1 0 10.400H9.800')
   };
 
   /* o: {areas:[textarea], refs, names, clefs:[{clef}], staff:[0..], stems, env(), figured(), onChange()} */
@@ -25,7 +25,7 @@
       `<div class="staff" tabindex="0" aria-label="Нотный стан. Нажмите на ноту, чтобы изменить её"></div>
       <div class="durs" role="group" aria-label="Длительность"></div>
       <div class="target"></div>
-      <div class="octs"><button type="button" data-oc="-1" aria-label="Октавой ниже">‹</button><b></b><button type="button" data-oc="1" aria-label="Октавой выше">›</button></div>
+      <div class="octs"><button type="button" data-oc="-1" aria-label="Октавой ниже">${H.icon('M14.500 5.500L8 12l6.500 6.500')}</button><b></b><button type="button" data-oc="1" aria-label="Октавой выше">${H.icon('M9.500 5.500L16 12l-6.500 6.500')}</button></div>
       <div class="piano"></div>`;
     const q = s => root.querySelector(s), staff = q('.staff'), durs = q('.durs'), target = q('.target'), piano = q('.piano');
     const cur = () => S.items[S.v];
