@@ -4,15 +4,16 @@
   let hid = false; try { hid = localStorage.getItem('fv.inst') === '1'; } catch (e) {}
   if (ios && !navigator.standalone && !hid) {
     const d = document.createElement('div'); d.className = 'inst';
-    const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const ic = (p, h = 24) => `<svg viewBox="0 0 24 ${h}" aria-hidden="true">${p}</svg>`;
     // с iOS 26 «Поделиться» в Safari на iPhone спрятано в меню с тремя полосками слева от адреса
     const old = parseInt((/Version\/(\d+)/.exec(navigator.userAgent) || [])[1], 10) < 26 || !/iPhone|Android/.test(navigator.userAgent);
+    // квадраты у «Поделиться» и «На экран Домой» одинаковые: 17×17, скругление 5
     const steps = [
-      ['<path d="M2.800 5.500h18.400M2.800 12h18.400M2.800 18.500h12.400"/>', 'Меню'],
-      ['<path d="M12 14V3M8.500 6.300L12 2.800l3.500 3.500M9 9H7.500A2 2 0 0 0 5.500 11v8.200a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V11a2 2 0 0 0-2-2H15"/>', 'Поделиться'],
-      ['<rect x="2.800" y="2.800" width="18.400" height="18.400" rx="5.200"/><path d="M12 7.800v8.400M7.800 12h8.400"/>', 'На экран Домой']
+      ['<path d="M3.500 4h17M3.500 10h17M3.500 16h11.500"/>', 'Меню', 20],
+      ['<path d="M9 9H8.500a5 5 0 0 0-5 5v7a5 5 0 0 0 5 5h7a5 5 0 0 0 5-5v-7a5 5 0 0 0-5-5H15"/><path d="M12 17.500V1.500M8.250 5.250L12 1.500l3.750 3.750"/>', 'Поделиться', 27.500],
+      ['<rect x="3.500" y="1.500" width="17" height="17" rx="5"/><path d="M12 6v8M8 10h8"/>', 'На экран Домой', 20]
     ].slice(old ? 1 : 0);
-    d.innerHTML = `<img src="icons/180.png?2" alt=""><b>Установите Cadenza</b><ol>${steps.map(([p, t]) => `<li>${ic(p)}${t}</li>`).join('<li class="ar" aria-hidden="true">' + ic('<path d="M12 5v14M6.500 13.500L12 19l5.500-5.500"/>') + '</li>')}</ol><button type="button">Скрыть</button>`;
+    d.innerHTML = `<img src="icons/180.png?2" alt=""><b>Установите Cadenza</b><ol>${steps.map(([p, t, h]) => `<li>${ic(p, h)}${t}</li>`).join('<li class="ar" aria-hidden="true">' + ic('<path d="M12 5v14M6.500 13.500L12 19l5.500-5.500"/>') + '</li>')}</ol><button type="button">Скрыть</button>`;
     d.querySelector('button').onclick = () => { d.remove(); try { localStorage.setItem('fv.inst', '1'); } catch (e) {} };
     document.querySelector('main').prepend(d);
   }
