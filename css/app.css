@@ -85,7 +85,7 @@ textarea{font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.6;resi
 .s-l{opacity:.55}.s-l path{stroke-dasharray:1;stroke-dashoffset:1;animation:s-draw .7s cubic-bezier(.6,0,.2,1) forwards}
 .s-l path:nth-child(2){animation-delay:.05s}.s-l path:nth-child(3){animation-delay:.1s}.s-l path:nth-child(4){animation-delay:.15s}.s-l path:nth-child(5){animation-delay:.2s}
 .s-n>g{opacity:0;animation:s-drop .42s cubic-bezier(.2,.8,.3,1.2) forwards;animation-delay:.45s}
-.s-n>g:nth-child(2){animation-delay:.6s}.s-n>g:nth-child(3){animation-delay:.75s}.s-n>g:nth-child(4){animation-delay:.6s}.s-n>g:nth-child(5){animation-delay:.45s}
+.s-c{fill:currentColor;opacity:0;animation:s-up .5s .3s forwards}
 .s-n ellipse{fill:currentColor}.s-n path{stroke-width:1.7}.s-n .o ellipse{fill:none;stroke:currentColor;stroke-width:2.6}
 .s-f{color:var(--acc)}.s-f path{stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:1.1;animation:s-draw .5s 1.15s ease-out forwards}.s-f circle{fill:currentColor;opacity:0;animation:s-up .3s 1.5s forwards}
 @keyframes s-draw{to{stroke-dashoffset:0}}@keyframes s-drop{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}@keyframes s-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes s-gone{to{visibility:hidden}}
