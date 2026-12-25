@@ -1,0 +1,154 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f11);--ink:light-dark(#111113,#f1f1f3);--mut:light-dark(#67676f,#9c9ca6);--line:light-dark(#e8e8ec,#29292e);--fill:light-dark(#f3f3f5,#1c1c20);--up:light-dark(#fff,#3a3a41);--acc:light-dark(#1c46d8,#8fa6ff);--on:light-dark(#fff,#0f1020);--soft:light-dark(#edf1fe,#1d2238);--err:light-dark(#c2332b,#ff8278);--ok:light-dark(#1a7a4c,#69cf9b);--warn:light-dark(#8f5600,#e9b365);--hi:light-dark(#dfe6ff,#2c3767)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a,label{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:600;letter-spacing:-.015em}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.band{display:flex;align-items:center;gap:36px;max-width:1240px;margin:0 auto;padding:18px max(4vw,20px)}
+.brand{font-size:21px;font-weight:600;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+nav{display:flex;gap:26px}
+nav a{color:var(--mut);text-decoration:none;font-size:15px;padding:10px 0}
+nav a:hover,nav a.on{color:var(--ink)}nav a.on{font-weight:600}
+nav svg,nav .more{display:none}
+main{max-width:1240px;margin:0 auto;padding:28px max(4vw,20px) 80px}
+.view{display:none}.view.on{display:block}
+.lead{margin-bottom:32px}
+.lead h1{font-size:clamp(32px,4vw,44px);letter-spacing:-.03em;line-height:1.05}
+.lead p{margin:10px 0 0;color:var(--mut);max-width:56ch}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:start}
+.panel h2{font-size:17px;margin:28px 0 12px}.panel>h2:first-child{margin-top:0}
+label.f{display:block;font-size:13px;color:var(--mut);margin:16px 0 6px}
+select,input[type=text],textarea{width:100%;min-height:46px;border:0;border-radius:12px;background-color:var(--fill);padding:10px 14px;font-size:16px}
+select{appearance:none;-webkit-appearance:none;padding-right:30px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(-45deg,transparent 50%,var(--mut) 50%);background-size:5px 5px;background-position:right 17px center,right 12px center;background-repeat:no-repeat}
+textarea{font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.6;resize:vertical;min-height:104px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px}
+.seg label{flex:1;text-align:center;cursor:pointer;position:relative}
+.seg input,.opts input{position:absolute;opacity:0}
+.seg span{display:block;padding:9px 6px;font-size:15px;border-radius:9px;color:var(--mut)}
+.seg input:checked+span{background:var(--up);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.1)}
+.seg input:focus-visible+span,.opts input:focus-visible+span{outline:2px solid var(--acc)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.btn{min-height:46px;border-radius:12px;border:0;background:var(--fill);padding:9px 18px;font-weight:600;font-size:15px}
+.btn:hover{background:var(--line)}
+.btn.pri{background:var(--acc);color:var(--on)}.btn.pri:hover{opacity:.9}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.btn.live{background:var(--err);color:var(--on)}
+.btn.on,.btn.alt{background:var(--soft);color:var(--acc)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0}
+.tools button{min-height:44px;border:0;border-radius:10px;background:none;font-size:16px;padding:0}
+.tools button:hover{background:var(--fill)}
+.tools button.on{background:var(--soft);color:var(--acc);font-weight:600}
+.mus{font-family:"Noto Music",serif;font-size:21px;line-height:1}
+.piano{overflow-x:auto;user-select:none;-webkit-user-select:none;scrollbar-width:none}
+.piano::-webkit-scrollbar{display:none}
+.piano .kb{position:relative;height:116px}
+.piano .w,.piano .k{position:absolute;top:0;padding:0}
+.piano .w{height:116px;background:#fff;border:1px solid #d9d9df;border-radius:0 0 8px 8px;z-index:1}
+.piano .k{height:70px;background:#1b1b1f;border:0;border-radius:0 0 5px 5px;z-index:2}
+.piano .w:active,.piano .w.hit{background:#dfe6ff}.piano .k:active,.piano .k.hit{background:#1c46d8}
+.piano .w i{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:#77777f}
+.hint,.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+label.note,span.note{margin:0}
+code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em;color:var(--ink);overflow-wrap:anywhere}
+.errs{color:var(--err);font-size:14px;margin:10px 0 0}.errs:empty,.status:empty{display:none}
+.status{margin:12px 0 0;color:var(--mut);font-size:15px}
+.paper{overflow-x:auto}
+.paper .empty{color:var(--mut);padding:72px 10px;text-align:center}
+#preview{padding-bottom:4px}
+svg.score{display:block;color:var(--ink)}
+.score .sl{stroke:currentColor;stroke-width:1;opacity:.75}
+.score .bl{stroke:currentColor;stroke-width:1.2}.score .bl.thick{stroke-width:3.5}
+.score .brace{fill:none;stroke:currentColor;stroke-width:2}
+.score .stem{stroke:currentColor;stroke-width:1.3}
+.score .flag,.score .tie{fill:none;stroke:currentColor;stroke-width:1.6}
+.score .rest{font-family:"Noto Music",serif;font-size:32px;fill:currentColor}
+.score .tri{font:italic 700 13px "Golos Text",serif;fill:currentColor}
+.score .nt{cursor:pointer}.score .nt .hit{fill:transparent}.score .nt:hover .hit{fill:var(--soft)}.score .nt.sel .hit{fill:var(--hi)}
+.score .nt.dbt{color:var(--warn)}.score .q{font:700 13px "Golos Text",sans-serif;fill:var(--warn)}
+.score .hf{fill:currentColor}.score .hh{fill:none;stroke:currentColor;stroke-width:1.7}
+.score .clef{font-family:"Noto Music",serif;fill:currentColor}
+.score .clef.treble{font-size:39px}.score .clef.bass{font-size:34px}
+.score .acc{font-family:"Noto Music",serif;font-size:19px;fill:currentColor}
+.score .tsig{font:700 21px "Golos Text",serif;fill:currentColor}
+.score .fl{font:700 16px "Golos Text",sans-serif;fill:var(--acc)}
+.score .ff{font:700 11px "Golos Text",sans-serif;fill:var(--acc)}
+.score .fsub{font-size:13px}
+.score .fig{font:600 13px "Golos Text",sans-serif;fill:var(--mut)}
+.score .kn{font:600 13px "Golos Text",sans-serif;fill:var(--mut)}
+.score .col{fill:var(--hi);opacity:0}.score .col.on{opacity:1}
+.score .mark circle{fill:var(--err)}.score .mark text{fill:#fff;font:700 12px "Golos Text",sans-serif}
+.tabs{display:flex;gap:24px;margin:28px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{min-height:44px;padding:0;border:0;background:none;color:var(--mut);margin-bottom:-1px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:16px 0}
+input[type=range]{accent-color:var(--acc)}.bar input[type=range]{width:120px}
+.badge{display:inline-block;font-size:15px;font-weight:600;margin-right:12px}
+.badge.ok{color:var(--ok)}.badge.bad{color:var(--err)}.badge.warn{color:var(--warn)}
+ol.ex{padding:0;list-style:none;margin:20px 0 0;counter-reset:e}
+ol.ex li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line);counter-increment:e}
+ol.ex li b{font-weight:600}
+ol.ex li b::before{content:counter(e);color:var(--mut);font-weight:400;font-size:13px;display:inline-block;width:26px}
+ol.ex li span{font-size:15px;color:var(--mut)}
+ol.iss{margin:10px 0 0;padding-left:20px}ol.iss li{margin:6px 0}
+ol.iss li.err{color:var(--err)}ol.iss li.warn{color:var(--warn)}ol.iss li.giv{color:var(--mut)}
+#v-lessons.on{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 56px;align-items:start}
+#v-lessons .lead{grid-column:1/-1}
+.cards button{display:grid;grid-template-columns:30px minmax(0,1fr);width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:13px 0;font-size:15px;line-height:1.35}
+.cards button em{font-style:normal;color:var(--mut)}
+.cards button:hover{color:var(--acc)}.cards button.on{color:var(--acc);font-weight:600}.cards button.on em{color:var(--acc)}
+.lesson{scroll-margin-top:16px}
+.lesson h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px;letter-spacing:-.025em}
+.lesson ul{margin:0 0 24px;padding-left:18px;max-width:66ch}.lesson li{margin:8px 0}
+.voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.voices textarea{min-height:78px;font-size:16px}
+.list .it{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 0}
+.list .it b{font-weight:600}.list .it small{color:var(--mut);display:block;font-size:14px}
+.menu a{display:block;padding:17px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
+.menu a span{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.help h2{font-size:20px;margin:36px 0 8px}.help p,.help li{max-width:68ch}.help .lead h1+p{margin-top:10px}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;font-size:15px}
+.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:9px 20px 9px 0;text-align:left}.tbl th{font-weight:400;color:var(--mut)}
+.opts label{display:block;cursor:pointer;position:relative}
+.opts span{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.opts label:first-child span{border-top:0}
+.opts span::after{content:"";width:12px;height:6px;border:solid var(--acc);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-3px);opacity:0;margin-right:4px}
+.opts input:checked+span{font-weight:600}.opts input:checked+span::after{opacity:1}
+.drop{display:block;background:var(--fill);border-radius:14px;padding:24px 16px;text-align:center;cursor:pointer}
+.drop:hover,.drop.over,.drop:focus-within{background:var(--soft)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{display:block;font-weight:600;color:var(--acc)}.drop span{font-size:14px;color:var(--mut)}
+#d-wave{display:block;width:100%;height:84px;margin-top:16px;border-radius:12px;color:var(--acc);background:var(--fill);border:0 solid var(--err);cursor:ew-resize;touch-action:none}
+#d-audio input[type=range]{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+#d-prog{width:100%;height:6px;margin-top:16px;accent-color:var(--acc)}
+#d-edit{min-height:52px;margin-top:8px}#d-info{margin-bottom:16px}
+.sub{font-size:17px;margin:28px 0 0}
+.tips ul{margin:0;padding-left:18px}.tips li{margin:8px 0}
+#d-out:not([hidden])+.tips{margin-top:40px}
+@media(max-width:900px){
+.band{padding:14px 20px 0}
+nav{position:fixed;z-index:10;left:0;right:0;bottom:0;gap:0;background:var(--bg);border-top:1px solid var(--line);padding:0 6px env(safe-area-inset-bottom,0px)}
+nav a{flex:1;text-align:center;font-size:11px;padding:8px 0 7px;line-height:1.3}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--acc)}nav a.sec{display:none}nav .more{display:block}
+main{padding:22px 20px calc(96px + env(safe-area-inset-bottom,0px))}
+.lead{margin-bottom:24px}
+.grid,#v-lessons.on{grid-template-columns:minmax(0,1fr);gap:36px 0}
+#v-lessons .lead{margin-bottom:-12px}
+.paper{margin-inline:-8px}
+.bar #copyBtn{order:1}.bar label.note,.bar input[type=range],.bar input[type=range]+.note{order:2}.bar input[type=range]{flex:1 1 60px;width:60px}
+.btn.pri[type=submit]{width:100%;min-height:50px;font-size:16px}
+}
+@media(max-width:480px){#dform .btns .btn,#d-out .btns .btn:not(.sm){flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@font-face{font-family:"Noto Music";src:url(../fonts/NotoMusic.ttf)}
+@font-face{font-family:"Golos Text";src:url(../fonts/GolosText.ttf);font-weight:400 900}
+.inst{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:12px 12px 12px 16px;margin-bottom:22px}.inst p{margin:0;font-size:14px}.inst b{display:block;font-weight:600}.inst .btn{flex:none;background:none;color:var(--acc)}
