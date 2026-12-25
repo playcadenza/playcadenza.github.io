@@ -1,5 +1,5 @@
 // Сначала сеть (чтобы обновления приходили сами), без интернета — сохранённая копия.
-const C = 'cadenza-11';
+const C = 'cadenza-12';
 const F = ['./', 'css/app.css', 'fonts/NotoMusic.ttf', 'fonts/GolosText.ttf', 'manifest.webmanifest', 'icons/180.png', 'icons/192.png', 'pwa.js',
   ...['theory', 'solver', 'render', 'audio', 'editor', 'piano', 'lessons', 'app', 'net', 'dictation', 'dictui'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));

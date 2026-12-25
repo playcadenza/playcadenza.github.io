@@ -22,10 +22,10 @@
   <g class="s-n"></g><g class="s-f"></g>
 </svg><b>Cadenza</b></div>
 <script>{
-  // каждый вход новая мелодия, фермата всегда над последней нотой; первая строка — пасхалка: до ре ми до ре до
-  const M=['CDECDC','GAHC','EDHC','CAHC','EFDC','GCHC','CFEDC','GEDC','FEDHC','AHDC','CDHC','GAHDC','ECDHC','FDHC'],Y={G:96,A:90,H:84,C:78,D:72,E:66,F:60};
+  // каждый вход новая мелодия, фермата всегда над последней нотой; первая, до ре ми до ре до, выпадает чаще всех
+  const M=['CDECDC','EDHC','GAHC','CFEDC','CAHC'],Y={G:96,A:90,H:84,C:78,D:72,E:66,F:60};
   let k=0,l=null;try{l=localStorage.getItem('fv.sp')}catch(e){}
-  if(l!==null)do k=Math.random()<.15?0:1+Math.floor(Math.random()*(M.length-1));while(k===+l);
+  if(l!==null)do k=Math.random()<.45?0:1+Math.floor(Math.random()*(M.length-1));while(k&&k===+l);
   try{localStorage.setItem('fv.sp',k)}catch(e){}
   const m=[...M[k]],n=m.length-1,X=i=>82+i*(196/n),q=c=>document.querySelector('#splash '+c);
   q('.s-n').innerHTML=m.map((c,i)=>{const x=X(i),y=Y[c],t=`style="animation-delay:${(.45+i*.6/n).toFixed(2)}s"`,u=y>84;
