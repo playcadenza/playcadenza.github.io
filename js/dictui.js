@@ -7,9 +7,9 @@
   const VN = { 1: ['Мелодия'], 2: ['Верхний голос', 'Нижний голос'], 3: ['Верхний голос', 'Средний голос', 'Нижний голос'], 4: ['Сопрано', 'Альт', 'Тенор', 'Бас'] };
   const st = { x: null, name: '', a: 0, b: 0, frags: [], an: null, sc: null, sel: null, typ: 'mono', busy: false };
 
-  $('#d-key').innerHTML = '<option value="auto">определить</option>' + UI.keyOptions();
-  $('#d-meter').innerHTML = '<option value="auto">определить</option>' + ['2/4', '3/4', '4/4', '3/8', '6/8', '9/8', '12/8', '3/2'].map(m => `<option>${m}</option>`).join('');
-  $('#d-pickup').innerHTML = '<option value="auto">определить</option>' + UI.PICK.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+  $('#d-key').innerHTML = '<option value="auto">авто</option>' + UI.keyOptions();
+  $('#d-meter').innerHTML = '<option value="auto">авто</option>' + ['2/4', '3/4', '4/4', '3/8', '6/8', '9/8', '12/8', '3/2'].map(m => `<option>${m}</option>`).join('');
+  $('#d-pickup').innerHTML = '<option value="auto">авто</option>' + UI.PICK.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
   const type = () => document.querySelector('input[name=dtype]:checked').value;
   const say = (t, bad) => { const e = $('#d-status'); e.textContent = t; e.className = bad ? 'errs' : 'status'; };
 
@@ -32,6 +32,7 @@
   $('#d-example').addEventListener('click', async () => {
     const t = type(), e = EX[t];
     say('Готовлю пример…');
+    for (let i = 0; i < 40 && H.Audio.ready < 21; i++) await new Promise(r => setTimeout(r, 100)); // звук рояля догружается
     // повторенные аккорды в примере берутся заново, как на рояле
     const x = await H.Audio.render(exampleVoices(t).flatMap(v => v.map(n => ({ midi: n.midi, start: n.start, dur: n.dur * 0.96 }))), e.bpm, SR);
     setAudio(x, 'Пример: ' + TYPES[t].n.toLowerCase() + ' диктант');
@@ -105,10 +106,10 @@
     if (st.frags.length === 1) f = st.frags[0];
     if (st.frags.length > 1) { const mx = Math.max(...st.frags.map(q => q[1] - q[0])); f = st.frags.find(q => q[1] - q[0] > mx * 0.8); }
     [st.a, st.b] = f;
-    $('#d-audio').hidden = false; $('#d-out').hidden = true;
+    $('#d-audio').hidden = false; $('#d-out').hidden = true; $('#d-tips').hidden = false;
     $('#d-go').disabled = false;
     drawWave();
-    say(st.frags.length > 1 ? 'Нашёл несколько фрагментов. Выберите одно полное проигрывание, без настройки и речи.' : 'Запись готова. Проверьте вид диктанта и нажмите «Распознать».');
+    say(st.frags.length > 1 ? 'Диктант сыгран несколько раз. Выберите одно проигрывание.' : '');
   }
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   function drawWave(pos) {
@@ -124,7 +125,7 @@
     g.fillRect(X(st.a), 0, 2, HH); g.fillRect(X(st.b) - 2, 0, 2, HH);
     if (pos != null) { g.fillStyle = cs.borderTopColor; g.fillRect(X(pos), 0, 2, HH); }
     for (const [id, v] of [['#d-a', st.a], ['#d-b', st.b]]) { const e = $(id); e.max = T.toFixed(2); e.value = v; }
-    $('#d-range').textContent = `${st.name} · выбрано ${mmss(st.a)}–${mmss(st.b)} из ${mmss(T)}`;
+    $('#d-range').textContent = `${st.name} · ${mmss(st.a)}–${mmss(st.b)}`;
     $('#d-frags').innerHTML = st.frags.length > 1 ? st.frags.slice(0, 14).map((f, i) => `<button type="button" class="btn sm${Math.abs(f[0] - st.a) < 0.02 && Math.abs(f[1] - st.b) < 0.02 ? ' on' : ''}" data-f="${i}">${i + 1}: ${mmss(f[0])}–${mmss(f[1])}</button>`).join('') : '';
   }
   $('#d-frags').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { [st.a, st.b] = st.frags[+b.dataset.f]; drawWave(); } });
@@ -169,7 +170,7 @@
       if (st.an.ev.length < 2) throw new Error('Нашёл меньше двух звуков. Проверьте, что выбран нужный фрагмент.');
       st.bpm0 = null;
       notate();
-      $('#d-out').hidden = false;
+      $('#d-out').hidden = false; $('#d-tips').hidden = true;
       say('');
       renderScore();
       $('#d-out').scrollIntoView({ behavior: 'smooth', block: innerWidth < 900 ? 'start' : 'nearest' });
@@ -225,9 +226,9 @@
     H.drawScore($('#d-score'), st.sc);
     const N = st.N, dn = st.voices.reduce((a, v) => a + v.filter(n => n.doubt || n.rdoubt).length, 0);
     const al = N.alts.filter(a => a.d < 2.5).map(a => a.meter);
-    $('#d-info').innerHTML = `<span class="badge">${st.typ === 'rhythm' ? '' : esc(st.key.name) + ' · '}${esc(N.meter)} · тактов: ${N.bars} · ♩ = ${st.qbpm}</span> ` +
-      (dn ? `<span class="badge warn">Проверьте отмеченные места: ${dn}</span>` : '<span class="badge ok">Явных сомнений нет</span>') +
-      (al.length && $('#d-meter').value === 'auto' ? `<p class="hint">Размер определён по слуху и может быть другим: похоже звучит ${al.map(esc).join(', ')}. Если в задании указан размер, выберите его в блоке «Что известно из задания».</p>` : '');
+    $('#d-info').innerHTML = `<span class="badge">${st.typ === 'rhythm' ? '' : esc(st.key.name) + ' · '}${esc(N.meter)}</span> ` +
+      (dn ? `<span class="badge warn">Проверьте места со знаком «?»: ${dn}</span>` : '') +
+      (al.length && $('#d-meter').value === 'auto' ? `<p class="hint">На слух возможен и размер ${al.map(esc).join(' или ')}.</p>` : '');
     editor();
   }
 
@@ -235,7 +236,7 @@
   const cur = () => st.sel && st.voices[st.sel.v] && st.voices[st.sel.v][st.sel.n];
   function editor() {
     const n = cur(), e = $('#d-edit');
-    if (!n) { e.innerHTML = '<p class="hint">Нажмите на ноту, чтобы исправить её. Знаком «?» отмечены места, где программа не уверена.</p>'; return; }
+    if (!n) { e.innerHTML = '<p class="hint">Нажмите на ноту, чтобы исправить её.</p>'; return; }
     const why = n.rdoubt ? 'длительность под вопросом' : n.rq ? 'не ясно, звук повторён или выдержан' : n.doubt ? 'высота под вопросом' : '';
     e.innerHTML = `<b>${esc(H.ru(H.spell(n.midi, st.key)))}</b>${why ? ` <span class="badge warn">${why}</span>` : ''}
       <div class="btns"><button type="button" class="btn sm" data-d="1">▲ полутон</button><button type="button" class="btn sm" data-d="-1">▼ полутон</button><button type="button" class="btn sm" data-d="12">▲ октава</button><button type="button" class="btn sm" data-d="-12">▼ октава</button>
@@ -306,7 +307,7 @@
     if (to === 'melody' || to === 'bass') { UI.fillForm({ given: to, key: st.key.id, meter: st.N.meter, pickup: pk, topic: 11, notes: to === 'melody' ? t[0] : t[t.length - 1] }); location.hash = '#solve'; }
     else { location.hash = to === 't' ? '#teacher' : '#analysis'; UI.setFour(to, { key: st.key.id, meter: st.N.meter, pickup: pk, s: t[0], a: t[1], t: t[2], b: t[3] }); }
   }));
-  const syncSend = () => document.querySelectorAll('[data-send]').forEach(b => { const s = b.dataset.send; b.hidden = st.typ === 'rhythm' || ((s === 'a' || s === 't') !== (st.typ === 'four') && s !== 'melody' && !(s === 'bass' && TYPES[st.typ].K > 1)); });
+  const syncSend = () => document.querySelectorAll('[data-send]').forEach(b => { const s = b.dataset.send; b.hidden = st.typ === 'rhythm' || ((s === 'a' || s === 't') !== (st.typ === 'four') || (s === 'bass' && TYPES[st.typ].K < 2)); });
   H.DictUI = { redraw: () => { drawWave(); renderScore(); }, load: setAudio, st };
   new MutationObserver(syncSend).observe($('#d-out'), { attributes: true });
   new MutationObserver(syncSend).observe($('#d-info'), { childList: true });

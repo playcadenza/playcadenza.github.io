@@ -74,9 +74,9 @@ textarea{font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.6;resi
 .ed .piano .w{height:138px;background:#fff;border:1px solid #d9d9df;border-radius:0 0 8px 8px;z-index:1}
 .ed .piano .k{height:84px;background:#1b1b1f;border-radius:0 0 6px 6px;z-index:2}
 .ed .piano .w:active,.ed .piano .w.hit{background:#dfe6ff}.ed .piano .k:active,.ed .piano .k.hit{background:#1c46d8}
-.piano .w i{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-style:normal;font-size:12px;color:#66666e}
+.piano .w i{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-style:normal;font-size:15px;font-weight:600;color:#55555d}
 .mini{height:92px;overflow:hidden;margin-top:4px;max-width:560px}.list .it>div:first-child{flex:1 1 280px}
-#d-more{margin:18px 0}#d-more summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;padding:8px 0}#d-ed{max-width:520px}
+#d-more{margin:18px 0}#d-more summary,.tips summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;padding:8px 0}#d-ed{max-width:520px}
 #splash{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-content:center;justify-items:center;transition:opacity .42s;animation:s-gone 0s 4s forwards}
 #splash.out{opacity:0;pointer-events:none}
 #splash svg{width:min(78vw,340px);overflow:visible}
@@ -164,8 +164,7 @@ ol.iss li.err{color:var(--err)}ol.iss li.warn{color:var(--warn)}ol.iss li.giv{co
 #d-prog{width:100%;height:6px;margin-top:16px;accent-color:var(--acc)}
 #d-edit{min-height:52px;margin-top:8px}#d-info{margin-bottom:16px}
 .sub{font-size:17px;margin:28px 0 0}
-.tips ul{margin:0;padding-left:18px}.tips li{margin:8px 0}
-#d-out:not([hidden])+.tips{margin-top:40px}
+.tips ul{margin:8px 0 0;padding-left:18px}.tips li{margin:8px 0}
 @media(max-width:900px){
 .band{padding:14px 20px 0}
 nav{position:fixed;z-index:10;left:0;right:0;bottom:0;gap:0;background:var(--bg);border-top:1px solid var(--line);padding:0 6px env(safe-area-inset-bottom,0px)}

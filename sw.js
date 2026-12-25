@@ -1,7 +1,7 @@
 // Сначала сеть (чтобы обновления приходили сами), без интернета — сохранённая копия.
-const C = 'cadenza-2';
+const C = 'cadenza-3';
 const F = ['./', 'css/app.css', 'fonts/NotoMusic.ttf', 'fonts/GolosText.ttf', 'manifest.webmanifest', 'icons/180.png', 'icons/192.png', 'pwa.js',
-  ...['theory', 'solver', 'render', 'audio', 'editor', 'piano', 'lessons', 'app', 'dictation', 'dictui'].map(n => `js/${n}.js`)];
+  ...['theory', 'solver', 'render', 'audio', 'editor', 'piano', 'lessons', 'app', 'net', 'dictation', 'dictui'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('cadenza-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

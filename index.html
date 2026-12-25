@@ -85,7 +85,7 @@
 </section>
 
 <section class="view" id="v-dictation">
-  <div class="lead"><div><h1>Диктант</h1><p>Включите запись — получите ноты. Сомнительные места отмечены знаком «?».</p></div></div>
+  <div class="lead"><div><h1>Диктант</h1><p>Включите запись и получите ноты.</p></div></div>
   <div class="grid">
     <form class="panel" id="dform" autocomplete="off">
       <h2>Вид диктанта</h2>
@@ -93,7 +93,7 @@
         <label><input type="radio" name="dtype" value="mono" checked><span>Одноголосный</span></label>
         <label><input type="radio" name="dtype" value="two"><span>Двухголосный</span></label>
         <label><input type="radio" name="dtype" value="three"><span>Трёхголосный</span></label>
-        <label><input type="radio" name="dtype" value="four"><span>Гармонический, 4 голоса</span></label>
+        <label><input type="radio" name="dtype" value="four"><span>Гармонический</span></label>
         <label><input type="radio" name="dtype" value="rhythm"><span>Ритмический</span></label>
       </div>
       <h2>Запись</h2>
@@ -104,15 +104,14 @@
         <p class="hint" id="d-range"></p>
         <div class="two"><label class="note">Начало<input type="range" id="d-a" min="0" step="0.05" value="0"></label><label class="note">Конец<input type="range" id="d-b" min="0" step="0.05" value="0"></label></div>
         <div class="btns" id="d-frags"></div>
-        <div class="btns"><button class="btn sm" type="button" id="d-playrec">▶︎ Фрагмент</button><button class="btn sm" type="button" id="d-stoprec">■ Стоп</button></div>
+        <div class="btns"><button class="btn sm" type="button" id="d-playrec">▶︎ Слушать</button><button class="btn sm" type="button" id="d-stoprec">■ Стоп</button></div>
       </div>
-      <h2>Что известно из задания</h2>
+      <h2>Если знаете, укажите</h2>
       <div class="row">
         <div><label class="f" for="d-key">Тональность</label><select id="d-key"></select></div>
         <div><label class="f" for="d-meter">Размер</label><select id="d-meter"></select></div>
         <div><label class="f" for="d-pickup">Затакт</label><select id="d-pickup"></select></div>
       </div>
-      <p class="hint">Если педагог назвал размер и тональность, укажите их: запись будет точнее.</p>
       <div class="btns"><button class="btn pri" type="submit" id="d-go">Распознать</button></div>
       <progress id="d-prog" max="1" value="0" hidden></progress>
       <p class="status" id="d-status" role="status"></p>
@@ -123,27 +122,25 @@
         <div class="paper" id="d-score" tabindex="0" aria-label="Записанный диктант"></div>
         <div id="d-edit"></div>
         <div class="bar">
-          <button class="btn" type="button" id="d-play">▶︎ Ноты</button>
-          <button class="btn" type="button" id="d-playrec2">▶︎ Запись</button>
+          <button class="btn" type="button" id="d-play">▶︎ Сыграть ноты</button>
+          <button class="btn" type="button" id="d-playrec2">▶︎ Включить запись</button>
           <button class="btn" type="button" id="d-stop">■ Стоп</button>
           <label for="d-tempo" class="note">Темп</label><input type="range" id="d-tempo" min="30" max="200" value="72"><span class="note" id="d-tempoVal">72</span>
         </div>
-        <div class="bar"><span class="note">Длительности:</span><button class="btn sm" type="button" data-x="2">вдвое крупнее</button><button class="btn sm" type="button" data-x="0.5">вдвое мельче</button></div>
-        <details id="d-more"><summary>Исправить длительности, добавить или удалить ноты</summary><div id="d-ed"></div></details>
+        <details id="d-more"><summary>Править ноты и длительности</summary><div id="d-ed"></div>
+          <div class="btns"><button class="btn sm" type="button" data-x="2">Все длительности ×2</button><button class="btn sm" type="button" data-x="0.5">Все длительности ÷2</button></div></details>
         <div id="d-voices" hidden></div>
         <p class="errs" id="d-verr"></p>
         <div class="btns"><button class="btn" type="button" id="d-img">Сохранить картинкой</button><button class="btn" type="button" data-send="melody">Гармонизовать мелодию</button><button class="btn" type="button" data-send="bass">Гармонизовать бас</button><button class="btn" type="button" data-send="a">Анализ гармонии</button><button class="btn" type="button" data-send="t">Проверить голосоведение</button></div>
       </div>
-      <div class="panel tips" id="d-tips">
-        <h2>Чтобы ошибок было меньше</h2>
+      <details class="tips" id="d-tips"><summary>Как записать, чтобы ошибок было меньше</summary>
         <ul>
-          <li>Лучше всего распознаётся рояль или фортепиано без речи и других инструментов.</li>
-          <li>Берите одно проигрывание целиком. Настройку, отсчёт и паузы между повторами не выделяйте.</li>
-          <li>Положите телефон рядом с инструментом. Гул и эхо чаще всего портят средние голоса.</li>
-          <li>После распознавания послушайте «Запись» и «Ноты» по очереди и поправьте места со знаком «?».</li>
+          <li>Лучше всего распознаётся фортепиано без речи и других инструментов.</li>
+          <li>Берите одно проигрывание целиком, без настройки и отсчёта.</li>
+          <li>Положите телефон рядом с инструментом.</li>
+          <li>Сравните на слух: «Сыграть ноты» играет то, что записала программа, «Включить запись» — ваш исходный звук.</li>
         </ul>
-        <p class="note">Безошибочного распознавания не бывает: в многоголосии звуки сливаются, а размер на слух иногда неоднозначен. Проверяйте результат.</p>
-      </div>
+      </details>
     </div>
   </div>
 </section>
@@ -192,7 +189,7 @@
     <li>Клавиатуру можно листать пальцем или стрелками. Название октавы написано над ней.</li>
     <li>Ошиблись — нажмите на ноту на стане и выберите другую клавишу или длительность. Кнопка со стрелкой отменяет последнее действие.</li>
     <li>«Вставить после» добавляет ноты в середину. «Готово» возвращает в конец.</li>
-    <li>Кнопка вида «= ре♭» рядом с названием ноты меняет написание звука: до-диез на ре-бемоль и обратно.</li>
+    <li>Кнопка вида «= Des» рядом с названием ноты меняет написание звука: Cis на Des и обратно. H — это си, B — си-бемоль.</li>
     <li>«Лига» продлевает ноту на выбранную длительность.</li>
   </ul>
   <h2>Неаккордовые звуки</h2>
@@ -202,7 +199,7 @@
   <h2>Модуляции</h2>
   <p>Нажмите на ноту, с которой начинается новая тональность, и выберите её кнопкой «Модуляция».</p>
   <h2>Диктанты</h2>
-  <p>Выберите вид диктанта, загрузите запись и нажмите «Распознать». Нажмите на ноту, чтобы сдвинуть её кнопками. Длительности правятся ниже, под нотами. Размер и тональность можно поменять уже после распознавания: ноты перепишутся сразу. Готовый диктант передаётся в решебник, анализ или проверку голосоведения.</p>
+  <p>Выберите вид диктанта, загрузите запись и нажмите «Распознать». «Сыграть ноты» проигрывает то, что записала программа, «Включить запись» — исходный звук: сравните их на слух. Знак «?» стоит там, где программа не уверена. Нажмите на ноту, чтобы сдвинуть её кнопками. Длительности правятся ниже, под нотами. Размер и тональность можно поменять уже после распознавания: ноты перепишутся сразу. Готовый диктант передаётся в решебник, анализ или проверку голосоведения.</p>
   <h2>Звук</h2>
   <p>Звучит рояль Yamaha C5 из открытого набора записей Salamander Grand Piano, автор Alexander Holm.</p>
   <h2>Обозначения</h2>
@@ -226,6 +223,7 @@
 <script src="js/editor.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/app.js"></script>
+<script src="js/net.js"></script>
 <script src="js/dictation.js"></script>
 <script src="js/dictui.js"></script>
 <script src="js/piano.js" async></script>

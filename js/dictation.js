@@ -198,6 +198,74 @@
     return { S, L };
   }
 
+  /* ---------- сеть: какие клавиши звучат и какие ударены ---------- */
+  let net = null;
+  function loadNet() {
+    if (net !== null) return net;
+    const P = root.PNET; if (!P) return (net = false);
+    const un = ([q, s]) => {
+      const T = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', d = new Int16Array(128);
+      for (let i = 0; i < 64; i++) d[T.charCodeAt(i)] = i;
+      const n = (s.length / 4) * 3 - (s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0), u = new Uint8Array(n + 3);
+      for (let i = 0, j = 0; i < s.length; i += 4) { const v = (d[s.charCodeAt(i)] << 18) | (d[s.charCodeAt(i + 1)] << 12) | (d[s.charCodeAt(i + 2)] << 6) | d[s.charCodeAt(i + 3)]; u[j++] = v >> 16; u[j++] = v >> 8; u[j++] = v; }
+      const o = new Float32Array(n >> 1); for (let i = 0; i < o.length; i++) { let v = u[2 * i] | (u[2 * i + 1] << 8); if (v > 32767) v -= 65536; o[i] = v * q; }
+      return o;
+    };
+    net = { A: P.n[0], B: P.n[1] };
+    for (const k of ['aw', 'ab', 'pos', 'bw', 'bb', 'cw', 'cb', 'dw', 'db']) net[k] = un(P[k]);
+    net.off = [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map(h => Math.round(36 * Math.log2(h)));
+    return net;
+  }
+  function netBands(x, p, L, a4, m) {
+    magFFT(x, p, L, NF, m);
+    const o = new Float32Array(NB), g = i => (i <= NF / 2 ? m[i] : 0);
+    for (let b = 0; b < NB; b++) {
+      const u = 440 * Math.pow(2, -33 / 12 + (b - 3) / 36), f = (u * a4) / 440;
+      const lo = (f * Math.pow(2, -0.5 / 36)) / DF, hi = (f * Math.pow(2, 0.5 / 36)) / DF, i0 = Math.ceil(lo), i1 = Math.floor(hi);
+      let v = 0;
+      if (i1 - i0 < 1) { const c = f / DF, i = Math.floor(c); v = g(i) * (1 - c + i) + g(i + 1) * (c - i); }
+      else { for (let i = i0; i <= i1; i++) v += g(i) * g(i); v = Math.sqrt(v / (i1 - i0 + 1)); }
+      o[b] = v * Math.pow(u / 440, 0.4);
+    }
+    return o;
+  }
+  function hear(x, a, b, a4) {
+    const W = loadNet(), m = new Float32Array(NF / 2 + 1), { A, B } = W;
+    a += D.CFG.SH;
+    const st = Math.floor((a + 0.025) * SR), av = Math.floor((Math.min(b, a + 0.95) - 0.012) * SR) - st;
+    const l = av >= 7400 ? 2 : av >= 3600 ? 1 : 0, L = LS[l];
+    let S;
+    if (av > L * 1.4) { S = netBands(x, st, L, a4, m); const t = netBands(x, st + av - L, L, a4, m); for (let i = 0; i < NB; i++) S[i] = (S[i] + t[i]) / 2; }
+    else S = netBands(x, st + Math.trunc(Math.min(0, av - L) / 2), L, a4, m);
+    const ia = Math.floor(a * SR), Bf = netBands(x, ia - 4156, 4096, a4, m), Af = netBands(x, ia + 400, l ? 4096 : 2048, a4, m);
+    let q = 1e-7, r = 1e-7; for (let i = 0; i < NB; i++) { q = Math.max(q, S[i]); r = Math.max(r, Af[i]); }
+    const ch = [S, Af, Bf].map((z, k) => z.map(v => Math.min(1.02, Math.log1p((v / (k ? r : q)) * 300) / 5.7)));
+    const H1 = new Float32Array(56 * A), f = new Float32Array(186);
+    for (let p = 0; p < 56; p++) {
+      let k = 0;
+      for (let c = 0; c < 3; c++) for (const o of W.off) for (let d = -2; d <= 2; d++) f[k++] = ch[c][3 + 3 * p + o + d] || 0;
+      f[180] = f[181] = f[182] = 0; f[180 + l] = 1; f[183] = p / 28 - 1; f[184] = f[183] * f[183]; f[185] = 1;
+      for (let j = 0; j < A; j++) { let v = W.ab[j] + W.pos[p * A + j]; const w = j * 186; for (let i = 0; i < 186; i++) v += W.aw[w + i] * f[i]; H1[p * A + j] = v > 0 ? v : 0; }
+    }
+    const conv = (X, n, w, bias, res) => {
+      const Y = new Float32Array(56 * B);
+      for (let p = 0; p < 56; p++) for (let j = 0; j < B; j++) {
+        let v = bias[j] + (res ? X[p * n + j] : 0);
+        for (let i = 0; i < n; i++) { const u = (j * n + i) * 25; for (let t = Math.max(0, 12 - p); t < Math.min(25, 68 - p); t++) v += w[u + t] * X[(p + t - 12) * n + i]; }
+        Y[p * B + j] = v > 0 ? v : 0;
+      }
+      return Y;
+    };
+    const H3 = conv(conv(H1, A, W.bw, W.bb, false), B, W.cw, W.cb, true), on = new Float32Array(56), hit = new Float32Array(56);
+    for (let p = 0; p < 56; p++) for (let j = 0; j < 2; j++) {
+      let v = W.db[j]; const w = j * (B + A);
+      for (let i = 0; i < B; i++) v += W.dw[w + i] * H3[p * B + i];
+      for (let i = 0; i < A; i++) v += W.dw[w + B + i] * H1[p * A + i];
+      (j ? hit : on)[p] = v;
+    }
+    return { on, hit };
+  }
+
   // насколько нота p именно ударена в начале отрезка (0…1)
   function attack(S, f, m, a4) {
     const f0 = a4 * Math.pow(2, (m - 69) / 12);
@@ -221,7 +289,7 @@
     for (let t = 0; t < 12; t++) CH.add([...new Set([...c].map(z => (parseInt(z, 12) + t) % 12))].sort((a, b) => a - b).join());
   const isChord = c => CH.has([...new Set(c.map(p => (p + LO) % 12))].sort((a, b) => a - b).join());
   const RNG = [[60, 81], [55, 74], [48, 67], [38, 62]]; // привычные диапазоны хора
-  D.CFG = { KL: 28, NOTE: 0.9, TP: 9, L16: 0.6, L8: 0.2, D8: 0.1, WK: 40, FEW: 1.0, NEW: 2.5, ATT: 0.42, MOVE: 0.04, KEY: 0.9, TAIL: 4, CH: 1, RG: 0.25, RS: 0.3, DOUBT: 1.2 };
+  D.CFG = { KL: 28, NOTE: 0.9, TP: 9, L16: 0.6, L8: 0.2, D8: 0.1, WK: 40, FEW: 1.0, NFEW: 2.5, NEW: 2.5, ATT: 0.42, MOVE: 0.04, KEY: 0.9, TAIL: 4, CH: 1, RG: 0.25, RS: 0.3, DOUBT: 1.2, NDOUBT: 3.5, NN: 1.5, NKL: 0.3, NNEW: 1, SH: 0.008, HA: 1.3, HB: 0.54, HC: -2.46 };
 
   /* ---------- разбор высот ----------
      o: {voices: 1..4, harmonic, range:[lo,hi]} → {segs, notes:[голоса], a4} */
@@ -250,7 +318,8 @@
       return { a: Math.max(0, a), b, f: q.f, s: q.s, ...segSpectrum(x, Math.max(0, a), b) };
     });
     let mt = 0; for (const s of segs) { s.tot = 0; for (let b = 0; b < NB; b++) s.tot += s.S[b]; mt = Math.max(mt, s.tot); }
-    const [rl, rh] = o.range || [LO, HI];
+    const [rl, rh] = o.range || [LO, HI], useNet = K > 1 && !!loadNet();
+    if (useNet) for (const s of segs) s.nn = hear(x, s.a, s.b, a4);
     let prof = initProfile(), path = null, scale = null;
     const rounds = 3;
     for (let rd = 0; rd < rounds; rd++) {
@@ -266,6 +335,11 @@
         const cs = new Set(cand.slice(0, K === 1 ? 6 : K === 2 ? 9 : 10));
         if (cand[0] != null) for (const d of [-12, 12, 19]) { const p = cand[0] + d; if (p >= 0 && p < NP && p + LO >= rl && p + LO <= rh) cs.add(p); }
         if (layer) { const bp = layer.reduce((p, q) => (q.tot < p.tot ? q : p)); for (const p of bp.c) cs.add(p); }
+        if (useNet) {
+          const best = [...Array(NP).keys()].filter(p => p + LO >= rl && p + LO <= rh).sort((p, q) => s.nn.on[q] - s.nn.on[p]);
+          const keep = [...cs].filter(p => s.nn.on[p] > -9).sort((p, q) => s.nn.on[q] - s.nn.on[p]).slice(0, 9);
+          cs.clear(); for (const p of [...best.slice(0, K + 3), ...keep]) if (cs.size < 11) cs.add(p);
+        }
         const list = [...cs];
         s.att = {}; for (const p of list) s.att[p + LO] = attack(Sh, s.f, p + LO, a4);
         let combos = COMB(list, K).map(c => {
@@ -275,8 +349,9 @@
           if (scale) for (const p of c) if (!scale.has((p + LO) % 12)) pri += C.KEY;
           if (K === 4 && c.length > 2 && !isChord(c)) pri += C.CH;
           if (K === 4 && c.length === 4) { const q = c.slice().sort((a1, b1) => b1 - a1); q.forEach((p, i) => { const m = p + LO, [l, h] = RNG[i]; pri += C.RG * (Math.max(0, l - m) + Math.max(0, m - h)); }); if (q[0] - q[1] > 12) pri += 0.6 + 0.15 * (q[0] - q[1] - 12); if (q[1] - q[2] > 12) pri += 0.6 + 0.15 * (q[1] - q[2] - 12); }
-          const weak = g0 / gm < 0.06 ? (0.06 - g0 / gm) * C.WK : 0;
-          return { m: c.map(p => p + LO).sort((p, q) => q - p), kl: r.kl, g: r.g, c, loc: C.KL * r.kl + C.NOTE * c.length + C.FEW * 1.6 * (K - c.length) + weak + pri };
+          if (useNet) for (const p of c) pri -= C.NN * clamp(s.nn.on[p], -9, 7);
+          const weak = useNet ? 0 : g0 / gm < 0.06 ? (0.06 - g0 / gm) * C.WK : 0;
+          return { m: c.map(p => p + LO).sort((p, q) => q - p), kl: r.kl, g: r.g, c, loc: C.KL * (useNet ? C.NKL : 1) * r.kl + C.NOTE * c.length + (useNet ? C.NFEW : C.FEW) * 1.6 * (K - c.length) + weak + pri };
         });
         combos.sort((p, q) => p.loc - q.loc);
         combos = combos.slice(0, 40);
@@ -289,7 +364,8 @@
             if (k >= c.tot) continue;
             for (let j = 0; j < c.c.length; j++) {
               const w = pr.c.indexOf(c.c[j]);
-              if (w < 0) k += C.NEW * (1 - clamp(s.att[c.c[j] + LO] * 1.6, 0, 1));
+              if (useNet) { if (w < 0) k += C.NNEW * clamp(-s.nn.hit[c.c[j]], 0, 5); }
+              else if (w < 0) k += C.NEW * (1 - clamp(s.att[c.c[j] + LO] * 1.6, 0, 1));
               // отпущенная нота ещё слышна, но это не выдержанный звук
               else if (s.att[c.c[j] + LO] < 0.3) { const q = c.g[j] / (pr.g[w] + 1e-9); if (q < 0.3) k += C.TAIL * (1 - q / 0.3); }
             }
@@ -407,7 +483,9 @@
           const g0 = path[i - 1].g[path[i - 1].c.indexOf(m - LO)], g1 = c.g[c.c.indexOf(m - LO)];
           const a4r = clamp(Math.log((g1 + 1e-9) / (g0 + 1e-9)), -2, 2), a5 = s.att[m] || 0;
           const z = K === 1 ? -9.99 + 6.68 * a1 - 3.02 * a2 + 15.35 * a3 : -4.51 + 2.39 * a1 + 2.61 * a2 - 0.33 * a3 + 0.9 * a4r + 3.76 * a5 + 0.22 * Math.min(3, fresh.length);
-          nw = z > 0; rs = z;
+          const y = s.nn ? D.CFG.HA * clamp(s.nn.hit[m - LO], -8, 8) + D.CFG.HB * z + D.CFG.HC : z;
+          if (D.HITS) D.HITS.push([s.a, m, s.nn ? s.nn.hit[m - LO] : 0, z]);
+          nw = y > 0; rs = y;
         }
         // уверенность: насколько хуже лучший вариант без этой ноты
         let alt = Infinity; const alts = [];
@@ -418,7 +496,7 @@
         return { m, nw, rs, conf: alt, alts };
       });
       // если новых звуков нет совсем, но удар явный — считаем повтором аккорда
-      if (prev && K > 1 && !cur.some(q => q.nw)) { const b = cur.reduce((p, q) => (q.rs > p.rs ? q : p)); if (b.rs > -1.5 || s.s > 0.6) b.nw = true; }
+      if (prev && K > 1 && !cur.some(q => q.nw)) { const b = cur.reduce((p, q) => (q.rs > p.rs ? q : p)); if (b.rs > (s.nn ? -4 : -1.5) || s.s > 0.6) b.nw = true; }
       // аккордовый склад: если ударено большинство голосов, аккорд взят целиком
       if (prev && K === 4 && cur.filter(q => q.nw).length >= 3) cur.forEach(q => { q.nw = true; q.rs = null; });
       // повтор под вопросом, если признаки противоречат друг другу
@@ -444,7 +522,7 @@
     const r = D.pitches(x, o, prog);
     const ev = D.voices(r, o.voices, r.Sh);
     prog && prog(0.95, 'Записываю ритм');
-    return { K: o.voices, a4: r.a4, ev, end: r.end, quiet: quiet(r.E, ev.map(e => Math.round(((e.t + 0.012) * SR) / HOP))) };
+    return { K: o.voices, net: o.voices > 1 && !!loadNet(), a4: r.a4, ev, end: r.end, quiet: quiet(r.E, ev.map(e => Math.round(((e.t + 0.012) * SR) / HOP))) };
   };
   // доля каждого отрезка, которую звук действительно слышен
   function quiet(E, fs) {
@@ -593,12 +671,13 @@
         else { p.rq = p.rq || z.rq; p.dur = (st[i] + snd) / 3 - p.start; p.conf = Math.max(p.conf, Math.min(z.conf, p.conf + 1)); }
       });
     });
-    voices.forEach(L => L.forEach(x => { x.start = Math.round(x.start * 12) / 12; x.dur = Math.round(x.dur * 12) / 12; x.doubt = x.conf < D.CFG.DOUBT || !!x.rq; x.rdoubt = x.rt > 0.2; }));
+    voices.forEach(L => L.forEach(x => { x.start = Math.round(x.start * 12) / 12; x.dur = Math.round(x.dur * 12) / 12; x.doubt = x.conf < (an.net ? D.CFG.NDOUBT : D.CFG.DOUBT) || !!x.rq; x.rdoubt = x.rt > 0.2; }));
     const mb = r.meter.split('/')[1] === '8' ? 1.5 : 4 / +r.meter.split('/')[1];
     return { voices, meter: r.meter, pickup: r.pick / 3, total: t / 3, bars: r.bars, bpm: Math.round(60 / (r.q * mb)), keys: D.keyOf(an, r.du), alts: rs.slice(1).map(z => ({ meter: z.meter, d: z.score - r.score })) };
   };
 
   if (typeof window === 'undefined' && typeof importScripts === 'function') {
+    try { importScripts('net.js'); } catch (e) { /* без сети работает прежний способ */ }
     self.onmessage = e => {
       const { x, o } = e.data;
       try { self.postMessage({ ok: D.analyze(x, o, (p, t) => self.postMessage({ p, t })) }); }

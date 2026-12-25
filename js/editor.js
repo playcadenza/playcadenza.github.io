@@ -4,11 +4,10 @@
   const H = window.H, esc = H.esc;
   const r12 = x => Math.round(x * 12) / 12;
   const OCT = { 1: 'контр', 2: 'большая', 3: 'малая', 4: '1-я', 5: '2-я', 6: '3-я', 7: '4-я' };
-  const SUP = { 1: '₁', 2: '', 3: '', 4: '¹', 5: '²', 6: '³', 7: '⁴' };
-  const SG = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '×' };
-  H.noteName = n => { const s = H.RU[n.step] + SG[n.alt] + (SUP[n.oct] ?? ''); return n.oct < 3 ? s[0].toUpperCase() + s.slice(1) : s; };
+  H.noteName = n => H.germ(n.step, n.alt);
+  const octOf = n => ({ 2: 'большой октавы', 3: 'малой октавы', 4: '1-й октавы', 5: '2-й октавы', 6: '3-й октавы' }[n.oct] || '');
   const DN = { 16: 'целая', 12: 'половинная с точкой', 8: 'половинная', 6: 'четверть с точкой', 4: 'четверть', 3: 'восьмая с точкой', 2: 'восьмая', 1.5: 'шестнадцатая с точкой', 1: 'шестнадцатая' };
-  const nm = n => esc(H.noteName(n)).replace(/[♭♯×]+/g, '<span class="ac">$&</span>');
+  const nm = n => esc(H.noteName(n));
   const durName = d => DN[d] || (DN[r12(d * 1.5)] ? DN[r12(d * 1.5)] + ' в триоли' : 'с лигой');
   const WHITE = [0, 2, 4, 5, 7, 9, 11], LO = 2, HI = 6;
   const figParts = f => ({ s: /[b♭]/.test(f || '') ? 'b' : /[#♯]/.test(f || '') ? '#' : '', d: (f || '').replace(/\D/g, '') });
@@ -94,7 +93,7 @@
       const i = tgt(), n = cur()[i];
       if (!n) { target.innerHTML = '<p class="hint">Выберите длительность и нажимайте клавиши. Такты расставятся сами.</p>'; return; }
       const alt = n.rest ? null : respell(n);
-      let h = `<div class="tn"><b>${n.rest ? 'Пауза' : nm(n)}</b>${alt ? `<button type="button" class="enh" data-t="enh" aria-label="Записать как ${esc(H.noteName(alt))}">= ${nm(alt)}</button>` : ''}<span>${durName(n.dur)}</span>${sel ? '<button type="button" data-t="after">Вставить после</button><button type="button" data-t="end">Готово</button>' : ''}</div>`;
+      let h = `<div class="tn"><b>${n.rest ? 'Пауза' : nm(n)}</b>${alt ? `<button type="button" class="enh" data-t="enh" aria-label="Записать как ${esc(H.noteName(alt))}">= ${nm(alt)}</button>` : ''}<span>${sel || n.rest ? '' : octOf(n) + ', '}${durName(n.dur)}</span>${sel ? '<button type="button" data-t="after">Вставить после</button><button type="button" data-t="end">Готово</button>' : ''}</div>`;
       if (!n.rest) {
         h += `<div class="chips"><button type="button" data-t="tie" aria-label="Продлить лигой">Лига</button><button type="button" data-t="nct" class="${n.nct ? 'on' : ''}" aria-pressed="${!!n.nct}">Неаккордовый</button>`;
         if (K === 1 ? !o.plain : S.v === K - 1 && !o.plain) h += `<label class="mod${n.key ? ' on' : ''}">${n.key ? 'Отсюда ' + esc(H.keyById(n.key).name) : 'Модуляция'}<select data-t="key" aria-label="Смена тональности с этой ноты"><option value="">без смены</option>${H.KEYS.map(k => `<option value="${k.id}"${k.id === n.key ? ' selected' : ''}>${k.name}</option>`).join('')}</select></label>`;
@@ -208,8 +207,8 @@
     let h = `<div class="kb" style="width:${nW * KW}px">`;
     for (let i = 0; i < nW; i++) {
       const oc = LO + Math.floor(i / 7), m = 12 * (oc + 1) + WHITE[i % 7];
-      h += `<button type="button" class="w" data-m="${m}" style="left:${i * KW}px;width:${KW}px" aria-label="${H.RU[i % 7]}, ${OCT[oc]} октава"><i>${H.RU[i % 7]}</i></button>`;
-      if ([0, 1, 3, 4, 5].includes(i % 7) && i < nW - 1) h += `<button type="button" class="k" data-m="${m + 1}" style="left:${(i + 0.68) * KW}px;width:${KW * 0.64}px" aria-label="${H.RU[i % 7]}-диез, ${OCT[oc]} октава"></button>`;
+      h += `<button type="button" class="w" data-m="${m}" style="left:${i * KW}px;width:${KW}px" aria-label="${'CDEFGAH'[i % 7]}, ${OCT[oc]} октава"><i>${'CDEFGAH'[i % 7]}</i></button>`;
+      if ([0, 1, 3, 4, 5].includes(i % 7) && i < nW - 1) h += `<button type="button" class="k" data-m="${m + 1}" style="left:${(i + 0.68) * KW}px;width:${KW * 0.64}px" aria-label="${'CDEFGAH'[i % 7]}-диез, ${OCT[oc]} октава"></button>`;
     }
     piano.innerHTML = h + '</div>';
     const octName = () => { const c = LO + Math.min(HI - LO - 1, Math.max(0, Math.round(piano.scrollLeft / kw() / 7))); q('.octs b').textContent = { 2: 'Большая', 3: 'Малая', 4: 'Первая', 5: 'Вторая' }[c] + ' октава'; };

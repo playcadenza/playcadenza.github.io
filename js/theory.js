@@ -14,7 +14,7 @@
   H.midiOf = (s, a, o) => 12 * (o + 1) + STEP_PC[s] + a;
   H.dia = n => n.oct * 7 + n.step;
   H.note = (step, alt, oct) => ({ step, alt, oct, midi: H.midiOf(step, alt, oct), pc: H.pcOf(step, alt) });
-  H.ru = n => H.RU[n.step] + ['-дубль-бемоль', '-бемоль', '', '-диез', '-дубль-диез'][n.alt + 2];
+  H.ru = n => H.germ(n.step, n.alt); // C, Cis, B, H
   H.tok = n => H.LAT[n.step] + ['bb', 'b', '', '#', 'x'][n.alt + 2] + n.oct;
 
   /* ---------- тональности ---------- */

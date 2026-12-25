@@ -4,8 +4,8 @@
   const H = window.H;
   const A = (H.Audio = { ctx: null, master: null, timers: [], src: null });
   A.level = 2.3;
-  // клавиша под пальцем: звук сразу и пусть немного позвенит
-  A.key = midi => A.play([{ midi, start: 0, dur: 14 }], 120, null, null, 0.005);
+  // клавиша под пальцем: звук сразу и коротко
+  A.key = midi => A.play([{ midi, start: 0, dur: 3 }], 120, null, null, 0.005);
   const waves = new WeakMap();
   const wave = (ctx, midi) => {
     let m = waves.get(ctx);
@@ -37,14 +37,15 @@
     A.ready = Object.keys(keys).length;
   };
   // один звук: st и en — секунды по часам ctx
-  A.tone = (ctx, dest, midi, st, en, vel, synth) => {
+  A.tone = (ctx, dest, midi, st, en, vel, synth, ring) => {
     const k = Math.max(36, Math.min(96, Math.round(midi / 3) * 3)), p = !synth && keys[k];
     if (p) {
       const g = ctx.createGain(), s = ctx.createBufferSource();
       s.buffer = p.b; s.playbackRate.value = Math.pow(2, (midi - k) / 12);
       g.gain.setValueAtTime((vel || 1) * A.level, st);
-      g.gain.setTargetAtTime(0, Math.max(st + 0.05, en), midi < 50 ? 0.11 : 0.07); // демпфер
-      s.connect(g); g.connect(dest); s.start(st, p.at); s.stop(en + 0.8);
+      if (!ring) g.gain.setTargetAtTime(0.0001, st + 0.06, midi < 50 ? 0.55 : 0.42); // звук не тянется
+      g.gain.setTargetAtTime(0, Math.max(st + 0.08, en), 0.045); // демпфер
+      s.connect(g); g.connect(dest); s.start(st, p.at); s.stop(en + 0.4);
       return;
     }
     const g = ctx.createGain(), v = (vel || 1) * 0.5, tau = 1.6 * Math.pow(2, (60 - midi) / 18);
@@ -107,7 +108,7 @@
     const s16 = 60 / bpm / 4, end = Math.max(...notes.map(n => n.start + n.dur)) * s16 + 1;
     const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new C(1, Math.ceil(end * sr), sr);
     const g = ctx.createGain(); g.gain.value = 0.35; g.connect(ctx.destination);
-    for (const n of notes) A.tone(ctx, g, n.midi, 0.25 + n.start * s16, 0.25 + (n.start + n.dur) * s16, n.vel, true);
+    for (const n of notes) A.tone(ctx, g, n.midi, 0.25 + n.start * s16, 0.25 + (n.start + n.dur) * s16, n.vel, false, true); // как на записи: струны звучат до снятия
     const b = await ctx.startRendering();
     return b.getChannelData(0).slice();
   };
