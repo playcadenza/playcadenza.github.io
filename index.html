@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Решебник задач по гармонии: гармонизация мелодии, баса и цифровки в четырёхголосии в трёх вариантах с подписями функций, нотами и прослушиванием. Распознаёт музыкальные диктанты по записи: одноголосные, двухголосные, трёхголосные, гармонические и ритмические. Есть уроки по темам курса гармонии, проверка своего решения (параллельные квинты и октавы, удвоения, вводный тон) и анализ аккордов. Похоже на задачник по гармонии и интерактивный тренажёр голосоведения.">
 <meta name="description" content="Задачи по гармонии, диктанты по записи, уроки и проверка голосоведения.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/180.png">
-<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png?2">
+<link rel="icon" href="icons/192.png?2">
 <meta name="apple-mobile-web-app-title" content="Cadenza">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
@@ -18,8 +18,8 @@
 <body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 320 170">
   <g class="s-l"><path pathLength="1" d="M10 60H310"/><path pathLength="1" d="M10 72H310"/><path pathLength="1" d="M10 84H310"/><path pathLength="1" d="M10 96H310"/><path pathLength="1" d="M10 108H310"/></g>
-  <g class="s-n"><g><ellipse cx="62" cy="66" rx="7.500" ry="5.400" transform="rotate(-20 62 66)"/><path d="M55 67V109"/></g><g><ellipse cx="116" cy="72" rx="7.500" ry="5.400" transform="rotate(-20 116 72)"/><path d="M109 73V115"/></g><g><ellipse cx="170" cy="84" rx="7.500" ry="5.400" transform="rotate(-20 170 84)"/><path d="M163 85V127"/></g><g class="o"><ellipse cx="244" cy="78" rx="9" ry="6"/></g></g>
-  <g class="s-f"><path pathLength="1" d="M222 48A22 22 0 0 1 266 48"/><circle cx="244" cy="43" r="3.600"/></g>
+  <g class="s-n"><g><ellipse cx="56" cy="96" rx="7.500" ry="5.400" transform="rotate(-20 56 96)"/><path d="M49 97V139"/></g><g><ellipse cx="108" cy="84" rx="7.500" ry="5.400" transform="rotate(-20 108 84)"/><path d="M101 85V127"/></g><g class="o"><ellipse cx="160" cy="72" rx="9" ry="6"/></g><g><ellipse cx="212" cy="84" rx="7.500" ry="5.400" transform="rotate(-20 212 84)"/><path d="M205 85V127"/></g><g><ellipse cx="264" cy="96" rx="7.500" ry="5.400" transform="rotate(-20 264 96)"/><path d="M257 97V139"/></g></g>
+  <g class="s-f"><path pathLength="1" d="M132 46A28 28 0 0 1 188 46"/><circle cx="160" cy="40" r="4.200"/></g>
 </svg><b>Cadenza</b></div>
 <script>{const s=document.getElementById('splash'),x=()=>{s.classList.add('out');setTimeout(()=>s.remove(),450)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)s.remove();else{s.onclick=x;setTimeout(x,2150)}}</script>
 <header class="band">
@@ -73,8 +73,8 @@
         <div class="bar">
           <button class="btn" type="button" id="playBtn">▶︎ Слушать</button>
           <button class="btn" type="button" id="stopBtn">■ Стоп</button>
-          <label for="tempo" class="note">Темп</label><input type="range" id="tempo" min="40" max="140" value="72">
-          <span class="note" id="tempoVal">72</span>
+          <div class="tempo"><label for="tempo" class="note">Темп</label><input type="range" id="tempo" min="40" max="140" value="72">
+          <span class="note" id="tempoVal">72</span></div>
           <button class="btn" type="button" id="imgBtn">Сохранить картинкой</button>
         </div>
         <div id="checkBox"></div>
@@ -125,7 +125,7 @@
           <button class="btn" type="button" id="d-play">▶︎ Сыграть ноты</button>
           <button class="btn" type="button" id="d-playrec2">▶︎ Включить запись</button>
           <button class="btn" type="button" id="d-stop">■ Стоп</button>
-          <label for="d-tempo" class="note">Темп</label><input type="range" id="d-tempo" min="30" max="200" value="72"><span class="note" id="d-tempoVal">72</span>
+          <div class="tempo"><label for="d-tempo" class="note">Темп</label><input type="range" id="d-tempo" min="30" max="200" value="72"><span class="note" id="d-tempoVal">72</span></div>
         </div>
         <details id="d-more"><summary>Править ноты и длительности</summary><div id="d-ed"></div>
           <div class="btns"><button class="btn sm" type="button" data-x="2">Все длительности ×2</button><button class="btn sm" type="button" data-x="0.5">Все длительности ÷2</button></div></details>

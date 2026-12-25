@@ -20,7 +20,7 @@
   $('#pickup').innerHTML = pickOptions();
   $('#topic').innerHTML = H.TOPICS.map((t, i) => `<option value="${i + 1}">${esc(t)}</option>`).join('');
   $('#topic').value = '10';
-  $('#example').innerHTML = '<option value="">Пример задачи…</option>' + H.EXAMPLES.map((e, i) => `<option value="${i}">${esc(e.name)}</option>`).join('');
+  $('#example').innerHTML = '<option value="">Примеры</option>' + H.EXAMPLES.map((e, i) => `<option value="${i}">${esc(e.name)}</option>`).join('');
 
   const meterOf = s => { const [num, den] = s.split('/').map(Number); return { num, den }; };
   const pickupOf = (v, firstBar, meter) => {
