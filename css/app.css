@@ -1,5 +1,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f11);--ink:light-dark(#111113,#f1f1f3);--mut:light-dark(#67676f,#9c9ca6);--line:light-dark(#e8e8ec,#29292e);--fill:light-dark(#f3f3f5,#1c1c20);--up:light-dark(#fff,#3a3a41);--acc:light-dark(#3b4a7c,#aab8e8);--on:light-dark(#fff,#0f1020);--soft:light-dark(#eceff7,#22273a);--err:light-dark(#c2332b,#ff8278);--ok:light-dark(#1a7a4c,#69cf9b);--warn:light-dark(#8f5600,#e9b365);--hi:light-dark(#dce2f2,#343e61)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* старые телефоны не знают light-dark() */
+@supports not (color:light-dark(red,red)){:root{--bg:#fff;--ink:#111113;--mut:#67676f;--line:#e8e8ec;--fill:#f3f3f5;--up:#fff;--acc:#3b4a7c;--on:#fff;--soft:#eceff7;--err:#c2332b;--ok:#1a7a4c;--warn:#8f5600;--hi:#dce2f2}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f0f11;--ink:#f1f1f3;--mut:#9c9ca6;--line:#29292e;--fill:#1c1c20;--up:#3a3a41;--acc:#aab8e8;--on:#0f1020;--soft:#22273a;--err:#ff8278;--ok:#69cf9b;--warn:#e9b365;--hi:#343e61}}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -81,6 +83,8 @@ textarea{font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.6;resi
 #splash.out{opacity:0;pointer-events:none}
 #splash svg{width:min(78vw,340px);overflow:visible}
 #splash b{font-size:34px;font-weight:600;letter-spacing:-.035em;margin-top:6px;opacity:0;animation:s-up .6s 1.2s cubic-bezier(.2,.7,.2,1) forwards}
+#splash small{font-size:15px;letter-spacing:.02em;color:var(--mut);margin-top:4px;opacity:0;animation:s-up .6s 1.4s cubic-bezier(.2,.7,.2,1) forwards}
+.by{margin-top:56px;text-align:center;font-size:14px;color:var(--mut)}.by b{font-weight:600;color:var(--ink)}
 .s-l path,.s-n path,.s-f path{fill:none;stroke:currentColor;stroke-width:1.2}
 .s-l{opacity:.55}.s-l path{stroke-dasharray:1;stroke-dashoffset:1;animation:s-draw .7s cubic-bezier(.6,0,.2,1) forwards}
 .s-l path:nth-child(2){animation-delay:.05s}.s-l path:nth-child(3){animation-delay:.1s}.s-l path:nth-child(4){animation-delay:.15s}.s-l path:nth-child(5){animation-delay:.2s}

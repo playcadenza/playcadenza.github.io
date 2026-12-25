@@ -361,6 +361,7 @@
     }
     if (was) root.dataset.theme = was; else delete root.dataset.theme;
     const b = await new Promise(r => c.toBlob(r, 'image/png')), f = new File([b], 'Cadenza.png', { type: 'image/png' });
+    if (window.CadenzaApp) { window.CadenzaApp.saveImage(c.toDataURL('image/png').split(',')[1]); return; } // приложение Android
     if (navigator.maxTouchPoints && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') throw e; } return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Cadenza.png'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
