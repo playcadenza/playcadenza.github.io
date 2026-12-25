@@ -79,7 +79,7 @@ textarea{font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.6;resi
 .piano .w i{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-style:normal;font-size:15px;font-weight:600;color:#55555d}
 .mini{height:92px;overflow:hidden;margin-top:4px;max-width:560px}.list .it>div:first-child{flex:1 1 280px}
 #d-more{margin:18px 0}#d-more summary,.tips summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;padding:8px 0}#d-ed{max-width:520px}
-#splash{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-content:center;justify-items:center;transition:opacity .42s;animation:s-gone 0s 4s forwards}
+#splash{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-content:center;justify-items:center;transition:opacity .42s;animation:s-gone 0s 5.500s forwards}
 #splash.out{opacity:0;pointer-events:none}
 #splash svg{width:min(78vw,340px);overflow:visible}
 #splash b{font-size:34px;font-weight:600;letter-spacing:-.035em;margin-top:6px;opacity:0;animation:s-up .6s 1.2s cubic-bezier(.2,.7,.2,1) forwards}

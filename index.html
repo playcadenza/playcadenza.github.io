@@ -43,7 +43,7 @@
     return i===n?`<g class="o" ${t}><ellipse cx="${x}" cy="${y}" rx="9" ry="6"/></g>`:`<g ${t}><ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.4" transform="rotate(-20 ${x} ${y})"/><path d="M${u?x+7:x-7} ${u?y-1:y+1}V${u?y-43:y+43}"/></g>`}).join('');
   q('.s-f').innerHTML=`<path pathLength="1" d="M${X(n)-22} 46A22 22 0 0 1 ${X(n)+22} 46"/><circle cx="${X(n)}" cy="41" r="3.6"/>`;
 }
-{const s=document.getElementById('splash'),x=()=>{s.classList.add('out');setTimeout(()=>s.remove(),450)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)s.remove();else{s.onclick=x;setTimeout(x,2500)}}</script>
+{const s=document.getElementById('splash'),x=()=>{s.classList.add('out');setTimeout(()=>s.remove(),450)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)s.remove();else{s.onclick=x;setTimeout(x,3600)}}</script>
 <header class="band">
   <a class="brand" href="#solve">Cadenza</a>
   <nav id="nav" aria-label="Разделы">
