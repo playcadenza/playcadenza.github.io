@@ -14,8 +14,7 @@ h1,h2,h3{line-height:1.15;margin:0;font-weight:600;letter-spacing:-.015em}
 a{color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .band{display:flex;align-items:center;gap:36px;max-width:1240px;margin:0 auto;padding:18px max(4vw,20px)}
-.brand{text-align:center;line-height:1.2;font-size:21px;font-weight:600;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
-.brand small{display:block;font-size:13px;font-weight:400;letter-spacing:.01em;line-height:1.2;color:var(--acc)}
+.brand{font-size:21px;font-weight:600;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
 nav{display:flex;gap:26px}
 nav a{color:var(--mut);text-decoration:none;font-size:15px;padding:10px 0}
 nav a:hover,nav a.on{color:var(--ink)}nav a.on{font-weight:600}
@@ -85,7 +84,6 @@ textarea{font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.6;resi
 #splash svg{width:min(78vw,340px);overflow:visible}
 #splash b{font-size:34px;font-weight:600;letter-spacing:-.035em;margin-top:6px;opacity:0;animation:s-up .6s 1.2s cubic-bezier(.2,.7,.2,1) forwards}
 #splash small{font-size:15px;letter-spacing:.02em;color:var(--mut);margin-top:4px;opacity:0;animation:s-up .6s 1.4s cubic-bezier(.2,.7,.2,1) forwards}
-.by{margin-top:56px;text-align:center;font-size:14px;color:var(--mut)}.by b{font-weight:600;color:var(--ink)}
 .s-l path,.s-n path,.s-f path{fill:none;stroke:currentColor;stroke-width:1.2}
 .s-l{opacity:.55}.s-l path{stroke-dasharray:1;stroke-dashoffset:1;animation:s-draw .7s cubic-bezier(.6,0,.2,1) forwards}
 .s-l path:nth-child(2){animation-delay:.05s}.s-l path:nth-child(3){animation-delay:.1s}.s-l path:nth-child(4){animation-delay:.15s}.s-l path:nth-child(5){animation-delay:.2s}
