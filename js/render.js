@@ -311,29 +311,22 @@
     return `<g class="${cls}" data-v="${c.vi}" data-n="${c.ni}" data-at="${c.at0}"><rect x="${x - 11}" y="${y - 11}" width="22" height="22" rx="6" class="hit"/>${s}${c.doubt && !c.cont ? `<text x="${x}" y="${whole ? y - 12 : up ? Math.min(c.ey, y) - 5 : Math.max(c.ey, y) + 14}" class="q" text-anchor="middle">?</text>` : ''}</g>`;
   }
 
-  /* значки кнопок: сетка 24×24, рабочая высота 3…21, скруглённая линия одной толщины */
-  const icon = g => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`;
-  H.icon = d => icon(`<path d="${d}"/>`);
+  /* значки длительностей для кнопок: те же ноты, что на стане */
   H.noteIcon = (d, r) => {
-    const head = (x, hollow) => `<ellipse cx="${x}" cy="18" rx="3" ry="2.200" transform="rotate(-20 ${x} 18)"${hollow ? '' : ' class="f"'}/>`;
+    const Y = 34, T = 9.5; // головка и верх штиля у всех значков на одной высоте
     const note = (x, hollow, nf) => {
-      const sx = x + 3;
-      let g = head(x, hollow) + `<path d="M${sx} 17V3.750"/>`;
-      for (let f = 0; f < nf; f++) g += `<path d="M${sx} ${3.75 + f * 4.25}c.300 3.400 4.700 3.700 4 7.750"/>`;
+      const sx = x + 4.5;
+      let g = `<ellipse cx="${x}" cy="${Y}" rx="4.900" ry="3.500" transform="rotate(-22 ${x} ${Y})" class="${hollow ? 'hh' : 'hf'}"/><line x1="${sx}" x2="${sx}" y1="${Y - 1}" y2="${T}" class="stem"/>`;
+      for (let f = 0; f < nf; f++) g += `<path d="M${sx - 0.5} ${T + f * 6} c.5 4.600 7.400 6.600 5.300 14.600 c.200 -4.800 -2.500 -7.300 -5.300 -8.600 Z" class="hf"/>`;
       return g;
     };
-    const dot = (x, y, q) => `<circle cx="${x}" cy="${y}" r="${q}" class="d"/>`;
-    if (d === 'rest') return icon({
-      16: '<path d="M5 8.500h14"/><rect x="8" y="8.500" width="8" height="4.500" rx="1" class="f"/>',
-      8: '<path d="M5 15.500h14"/><rect x="8" y="11" width="8" height="4.500" rx="1" class="f"/>',
-      4: '<path d="M10 3.750l4.200 5.100c-2.600 2-2.600 3.300.300 6.500-4-1.300-6 1.700-2.200 4.900" stroke-width="1.700"/>',
-      2: dot(9.2, 6.6, 2) + '<path d="M9.200 7.800c2 1.600 5.200.700 6.400-2.300L11.800 20.250"/>',
-      1: dot(10.2, 5.4, 1.9) + dot(8.4, 11.4, 1.9) + '<path d="M10.200 6.500c2 1.500 4.900.600 6-2.300L11 20.250M8.400 12.500c2 1.500 4.600.700 5.700-1.800"/>'
-    }[r]);
-    if (d === 'dot') return icon(note(9.4, false, 0) + dot(17, 17.4, 1.4));
-    if (d === 'tri') return icon([6.6, 13.2, 19.8].map(x => `<ellipse cx="${x - 1.8}" cy="18.600" rx="1.800" ry="1.400" transform="rotate(-20 ${x - 1.8} 18.600)" class="f"/><path d="M${x} 18V10.500"/>`).join('') + '<path d="M6.600 10.500h13.200"/><path d="M11.600 3.400h2.900l-1.600 1.700c2.700-.100 2.400 2.700.300 2.700-.800 0-1.400-.300-1.700-.800" class="t"/>');
-    if (d === 16) return icon('<ellipse cx="12" cy="12" rx="5.500" ry="3.750"/>');
-    return icon(note(d < 4 ? 9.9 : 12, d === 8, d === 1 ? 2 : d === 2 ? 1 : 0));
+    let g;
+    if (d === 'rest') g = `<g transform="translate(-1.100 -8) scale(1.150)">${drawRest({ dur: r }, 14, 11)}</g>`;
+    else if (d === 'dot') g = note(12.6, false, 0) + `<circle cx="21.4" cy="${Y - 1}" r="1.700" class="hf"/>`;
+    else if (d === 'tri') g = [6.4, 15, 23.6].map(x => `<ellipse cx="${x - 0.2}" cy="${Y}" rx="3.700" ry="2.700" transform="rotate(-22 ${x - 0.2} ${Y})" class="hf"/><line x1="${x + 3.2}" x2="${x + 3.2}" y1="${Y - 1}" y2="17.500" class="stem"/>`).join('') + '<path d="M9.050 16.500h18.300v2.500H9.050z" class="hf"/><text x="18.200" y="13" class="tri" text-anchor="middle">3</text>';
+    else if (d === 16) g = '<ellipse cx="15" cy="24" rx="5.800" ry="3.700" class="hh"/>';
+    else g = note(d < 4 ? 12.8 : 15, d === 8, d === 1 ? 2 : d === 2 ? 1 : 0);
+    return `<svg class="score ico" viewBox="0 0 30 48" aria-hidden="true">${g}</svg>`;
   };
 
   /* решение картинкой: рисуем те же элементы на холсте, всегда чёрным по белому */
