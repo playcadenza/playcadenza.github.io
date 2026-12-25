@@ -13,7 +13,7 @@
     '</optgroup><optgroup label="Минор">' + H.KEYS.filter(k => k.mode === 'minor').map(k => `<option value="${k.id}">${k.name}</option>`).join('') + '</optgroup>';
   const METERS = ['2/4', '3/4', '4/4', '3/8', '6/8', '9/8', '12/8', '3/2'];
   const meterOptions = () => METERS.map(m => `<option${m === '4/4' ? ' selected' : ''}>${m}</option>`).join('');
-  const PICK = [['0', 'нет'], ['2', 'восьмая'], ['4', 'четверть'], ['6', 'три восьмых'], ['8', 'половинная'], ['12', 'три четверти']];
+  const PICK = [['0', 'нет'], ['2', 'восьмая'], ['4', 'четверть'], ['6', '3 восьмых'], ['8', 'половинная'], ['12', '3 четверти']];
   const pickOptions = () => PICK.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
   $('#key').innerHTML = keyOptions();
   $('#meter').innerHTML = meterOptions();

@@ -313,12 +313,19 @@
 
   /* значки длительностей для кнопок: те же ноты, что на стане */
   H.noteIcon = (d, r) => {
+    const Y = 34, T = 9.5; // головка и верх штиля у всех значков на одной высоте
+    const note = (x, hollow, nf) => {
+      const sx = x + 4.5;
+      let g = `<ellipse cx="${x}" cy="${Y}" rx="4.900" ry="3.500" transform="rotate(-22 ${x} ${Y})" class="${hollow ? 'hh' : 'hf'}"/><line x1="${sx}" x2="${sx}" y1="${Y - 1}" y2="${T}" class="stem"/>`;
+      for (let f = 0; f < nf; f++) g += `<path d="M${sx - 0.5} ${T + f * 6} c.5 4.600 7.400 6.600 5.300 14.600 c.200 -4.800 -2.500 -7.300 -5.300 -8.600 Z" class="hf"/>`;
+      return g;
+    };
     let g;
-    if (d === 'rest') g = drawRest({ dur: r }, 14, 11);
-    else if (d === 'dot') g = drawNote({ x: 10, y: 40, p: 4, up: true, sx: 15.2, ey: 7, vd: 4 }, true) + '<circle cx="22" cy="38" r="2.600" class="hf"/>';
-    else if (d === 'tri') g = [4, 14, 24].map(x => `<ellipse cx="${x}" cy="41" rx="4" ry="3" transform="rotate(-20 ${x} 41)" class="hf"/><line x1="${x + 3.6}" x2="${x + 3.6}" y1="41" y2="20" class="stem"/>`).join('') + '<path d="M7 18h21.200v4H7z" class="hf"/><text x="17.500" y="13" class="tri" text-anchor="middle">3</text>';
-    else g = drawNote(d === 16 ? { x: 15, y: 27, p: 4, vd: 16 } : { x: d < 4 ? 10 : 12, y: 40, p: 4, up: true, sx: d < 4 ? 15.2 : 17.2, ey: 5, vd: d }, true);
-    if (d === 'rest' || d === 16) g = `<g transform="translate(-5.500 -9) scale(1.35)">${g}</g>`;
+    if (d === 'rest') g = `<g transform="translate(-1.100 -8) scale(1.150)">${drawRest({ dur: r }, 14, 11)}</g>`;
+    else if (d === 'dot') g = note(12.6, false, 0) + `<circle cx="21.4" cy="${Y - 1}" r="1.700" class="hf"/>`;
+    else if (d === 'tri') g = [6.4, 15, 23.6].map(x => `<ellipse cx="${x - 0.2}" cy="${Y}" rx="3.700" ry="2.700" transform="rotate(-22 ${x - 0.2} ${Y})" class="hf"/><line x1="${x + 3.2}" x2="${x + 3.2}" y1="${Y - 1}" y2="17.500" class="stem"/>`).join('') + '<path d="M9.050 16.500h18.300v2.500H9.050z" class="hf"/><text x="18.200" y="13" class="tri" text-anchor="middle">3</text>';
+    else if (d === 16) g = '<ellipse cx="15" cy="24" rx="5.800" ry="3.700" class="hh"/>';
+    else g = note(d < 4 ? 12.8 : 15, d === 8, d === 1 ? 2 : d === 2 ? 1 : 0);
     return `<svg class="score ico" viewBox="0 0 30 48" aria-hidden="true">${g}</svg>`;
   };
 
