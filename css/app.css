@@ -14,7 +14,8 @@ h1,h2,h3{line-height:1.15;margin:0;font-weight:600;letter-spacing:-.015em}
 a{color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .band{display:flex;align-items:center;gap:36px;max-width:1240px;margin:0 auto;padding:18px max(4vw,20px)}
-.brand{font-size:21px;font-weight:600;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.brand{text-align:center;line-height:1.2;font-size:21px;font-weight:600;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.brand small{display:block;font-size:13px;font-weight:400;letter-spacing:.01em;line-height:1.2;color:var(--acc)}
 nav{display:flex;gap:26px}
 nav a{color:var(--mut);text-decoration:none;font-size:15px;padding:10px 0}
 nav a:hover,nav a.on{color:var(--ink)}nav a.on{font-weight:600}
