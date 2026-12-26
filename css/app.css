@@ -2,7 +2,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* старые телефоны не знают light-dark() */
 @supports not (color:light-dark(red,red)){:root{--bg:#fff;--ink:#111113;--mut:#67676f;--line:#e8e8ec;--fill:#f3f3f5;--up:#fff;--acc:#3b4a7c;--on:#fff;--soft:#eceff7;--err:#c2332b;--ok:#1a7a4c;--warn:#8f5600;--hi:#dce2f2}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f0f11;--ink:#f1f1f3;--mut:#9c9ca6;--line:#29292e;--fill:#1c1c20;--up:#3a3a41;--acc:#aab8e8;--on:#0f1020;--soft:#22273a;--err:#ff8278;--ok:#69cf9b;--warn:#e9b365;--hi:#343e61}}}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 [hidden]{display:none!important}
 html,body{margin:0}
 html{-webkit-text-size-adjust:100%}
@@ -69,7 +69,8 @@ textarea{font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.6;resi
 .figs{flex-wrap:nowrap}.ed .figs [data-sg]{font:400 27px/1 "Noto Music",serif;padding-bottom:15px}
 .figs i{font-style:normal;font-weight:600;font-size:15px;line-height:1.1}
 .octs{display:flex;align-items:center;justify-content:space-between}.octs b{font-weight:400;font-size:14px;color:var(--mut)}.ed .octs button{width:44px;height:40px;font-size:24px;color:var(--mut)}
-.piano{overflow-x:auto;scrollbar-width:none;border-radius:0 0 10px 10px;touch-action:pan-x pan-y}
+.piano{overflow-x:auto;scrollbar-width:none;border-radius:0 0 10px 10px;touch-action:pan-x pan-y;overscroll-behavior-x:none}
+.ed .octs button:disabled{opacity:.25}
 .piano::-webkit-scrollbar{display:none}
 .piano .kb{position:relative;height:138px}
 .ed .piano .w,.ed .piano .k{position:absolute;top:0}
@@ -184,7 +185,7 @@ main{padding:22px 20px calc(96px + env(safe-area-inset-bottom,0px))}
 .lead p{margin-inline:auto}
 summary{list-style:none}summary::-webkit-details-marker{display:none}
 select{text-align:center;text-align-last:center;padding-inline:26px}
-.row select{font-size:15px;padding-inline:18px;background-position:right 6px center}
+.row select{font-size:16px;padding-inline:18px;background-position:right 6px center}
 .btns{justify-content:center}.btns .btn{flex:1 1 40%}.btns .btn.pri{flex-basis:100%}#example{flex:1 1 40%!important}
 .tabs{gap:0}.tabs button{flex:1}
 .bar .btn{flex:1 1 40%;padding-inline:8px}.bar #d-stop,.bar #imgBtn,.bar #lopen{flex-basis:100%}.bar #imgBtn{order:3}

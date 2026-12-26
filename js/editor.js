@@ -147,7 +147,7 @@
         S.dur = +b.dataset.dur; if (S.dur === 16 || s) S.tri = false; if (s) S.dot = false;
         return setDur();
       }
-      if (b && b.dataset.oc) { piano.scrollBy({ left: +b.dataset.oc * 7 * kw(), behavior: 'smooth' }); return; }
+      if (b && b.dataset.oc) { flip(+b.dataset.oc); return; }
       if (b && b.dataset.m) {
         const n = H.spell(+b.dataset.m, keyAt(cur(), S.sel != null ? S.sel : S.ins - 1));
         put(pick(n)); hear(n.midi);
@@ -211,7 +211,21 @@
       if ([0, 1, 3, 4, 5].includes(i % 7) && i < nW - 1) h += `<button type="button" class="k" data-m="${m + 1}" style="left:${(i + 0.68) * KW}px;width:${KW * 0.64}px" aria-label="${'CDEFGAH'[i % 7]}-диез, ${OCT[oc]} октава"></button>`;
     }
     piano.innerHTML = h + '</div>';
-    const octName = () => { const c = LO + Math.min(HI - LO - 1, Math.max(0, Math.round(piano.scrollLeft / kw() / 7))); q('.octs b').textContent = { 2: 'Большая', 3: 'Малая', 4: 'Первая', 5: 'Вторая' }[c] + ' октава'; };
+    const octName = () => { const c = LO + Math.min(HI - LO - 1, Math.max(0, Math.round(piano.scrollLeft / kw() / 7))); q('.octs b').textContent = { 2: 'Большая', 3: 'Малая', 4: 'Первая', 5: 'Вторая' }[c] + ' октава'; edges(); };
+    /* у клавиатуры есть края: на последней октаве стрелка гаснет */
+    let aim = null, aimT = 0;
+    const last = () => Math.max(0, piano.scrollWidth - piano.clientWidth);
+    function edges() {
+      const x = piano.scrollLeft;
+      q('[data-oc="-1"]').disabled = x <= 2; q('[data-oc="1"]').disabled = x >= last() - 2;
+    }
+    function flip(d) {
+      const w = 7 * kw(), from = aim == null ? piano.scrollLeft : aim, k = from / w;
+      aim = Math.min(last(), Math.max(0, (d > 0 ? Math.floor(k + 0.05) + 1 : Math.ceil(k - 0.05) - 1) * w));
+      clearTimeout(aimT); aimT = setTimeout(() => { aim = null; }, 500);
+      piano.scrollTo({ left: aim, behavior: 'smooth' });
+    }
+    window.addEventListener('resize', () => { if (root.offsetWidth) octName(); });
     piano.addEventListener('scroll', octName, { passive: true });
     function toRange(m) {
       const w = kw(); if (!w) return;
