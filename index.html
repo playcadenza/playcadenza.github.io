@@ -93,8 +93,7 @@
         <div class="tabs" id="vtabs" role="tablist"></div>
         <div class="paper" id="score"></div>
         <div class="bar">
-          <button class="btn" type="button" id="playBtn">▶︎ Слушать</button>
-          <button class="btn" type="button" id="stopBtn">■ Стоп</button>
+          <button type="button" id="playBtn"></button>
           <div class="tempo"><label for="tempo" class="note">Темп</label><input type="range" id="tempo" min="40" max="140" value="72">
           <span class="note" id="tempoVal">72</span></div>
           <button class="btn" type="button" id="imgBtn">Сохранить картинкой</button>
@@ -120,13 +119,13 @@
       </div>
       <h2>Запись</h2>
       <label class="drop" id="d-drop"><input type="file" id="d-file" accept="audio/*,video/mp4,video/quicktime,.mp3,.wav,.m4a,.ogg"><b>Выбрать файл</b><span>MP3, WAV, M4A или MP4</span></label>
-      <div class="btns"><button class="btn" type="button" id="d-mic">● Записать</button><button class="btn" type="button" id="d-example">Открыть пример</button></div>
+      <div class="btns"><button class="btn" type="button" id="d-mic">Записать</button><button class="btn" type="button" id="d-example">Открыть пример</button></div>
       <div id="d-audio" hidden>
-        <canvas id="d-wave" height="84" aria-hidden="true"></canvas>
-        <p class="hint" id="d-range"></p>
-        <div class="two"><label class="note">Начало<input type="range" id="d-a" min="0" step="0.05" value="0"></label><label class="note">Конец<input type="range" id="d-b" min="0" step="0.05" value="0"></label></div>
         <div class="btns" id="d-frags"></div>
-        <div class="btns"><button class="btn sm" type="button" id="d-playrec">▶︎ Слушать</button><button class="btn sm" type="button" id="d-stoprec">■ Стоп</button></div>
+        <div class="wave" id="d-wbox"><canvas id="d-wave" role="slider" tabindex="0" aria-label="Перемотка записи"></canvas>
+          <i class="grip a" id="d-a" role="slider" tabindex="0" aria-label="Начало отрывка"></i><i class="grip b" id="d-b" role="slider" tabindex="0" aria-label="Конец отрывка"></i></div>
+        <div class="player"><span id="d-pos">0:00</span><button type="button" id="d-playrec"></button><span id="d-len">0:00</span></div>
+        <p class="hint" id="d-range"></p>
       </div>
       <h2>Если знаете, укажите</h2>
       <div class="row">
@@ -144,9 +143,8 @@
         <div class="paper" id="d-score" tabindex="0" aria-label="Записанный диктант"></div>
         <div id="d-edit"></div>
         <div class="bar">
-          <button class="btn" type="button" id="d-play">▶︎ Сыграть ноты</button>
-          <button class="btn" type="button" id="d-playrec2">▶︎ Включить запись</button>
-          <button class="btn" type="button" id="d-stop">■ Стоп</button>
+          <button class="btn" type="button" id="d-play">Ноты</button>
+          <button class="btn" type="button" id="d-playrec2">Запись</button>
           <div class="tempo"><label for="d-tempo" class="note">Темп</label><input type="range" id="d-tempo" min="30" max="200" value="72"><span class="note" id="d-tempoVal">72</span></div>
         </div>
         <details id="d-more"><summary>Править ноты и длительности</summary><div id="d-ed"></div>
@@ -160,7 +158,7 @@
           <li>Лучше всего распознаётся фортепиано без речи и других инструментов.</li>
           <li>Берите одно проигрывание целиком, без настройки и отсчёта.</li>
           <li>Положите телефон рядом с инструментом.</li>
-          <li>Сравните на слух: «Сыграть ноты» играет то, что записала программа, «Включить запись» — ваш исходный звук.</li>
+          <li>Сравните на слух: «Ноты» играет то, что записала программа, «Запись» — ваш исходный звук.</li>
         </ul>
       </details>
     </div>
@@ -221,7 +219,7 @@
   <h2>Модуляции</h2>
   <p>Нажмите на ноту, с которой начинается новая тональность, и выберите её кнопкой «Модуляция».</p>
   <h2>Диктанты</h2>
-  <p>Выберите вид диктанта, загрузите запись и нажмите «Распознать». «Сыграть ноты» проигрывает то, что записала программа, «Включить запись» — исходный звук: сравните их на слух. Знак «?» стоит там, где программа не уверена. Нажмите на ноту, чтобы сдвинуть её кнопками. Длительности правятся ниже, под нотами. Размер и тональность можно поменять уже после распознавания: ноты перепишутся сразу. Готовый диктант передаётся в решебник, анализ или проверку голосоведения.</p>
+  <p>Выберите вид диктанта, загрузите запись и нажмите «Распознать». «Ноты» проигрывает то, что записала программа, «Запись» — исходный звук: сравните их на слух. По дорожке можно вести пальцем: звук пойдёт с этого места. Края дорожки обрезают лишнее. Знак «?» стоит там, где программа не уверена. Нажмите на ноту, чтобы сдвинуть её кнопками. Длительности правятся ниже, под нотами. Размер и тональность можно поменять уже после распознавания: ноты перепишутся сразу. Готовый диктант передаётся в решебник, анализ или проверку голосоведения.</p>
   <h2>Звук</h2>
   <p>Звучит рояль Yamaha C5 из открытого набора записей Salamander Grand Piano, автор Alexander Holm.</p>
   <h2>Обозначения</h2>

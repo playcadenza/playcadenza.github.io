@@ -68,21 +68,22 @@
     if (rec) { rec.stop(); return; }
     H.Audio.stop();
     let s;
+    H.Audio.session(true);
     try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
     catch (e) { micOff(e.name === 'NotFoundError' ? 'Микрофон не найден. Загрузите запись файлом.' : 'Микрофон здесь недоступен. Запишите диктант диктофоном и загрузите файл.'); return; }
     const parts = [], t0 = Date.now();
     rec = new MediaRecorder(s);
-    const tick = setInterval(() => say(`● Идёт запись: ${Math.floor((Date.now() - t0) / 1000)} с`), 250);
+    const tick = setInterval(() => say(`Идёт запись: ${Math.floor((Date.now() - t0) / 1000)} с`), 250);
     rec.ondataavailable = e => e.data.size && parts.push(e.data);
     rec.onstop = async () => {
       clearInterval(tick); s.getTracks().forEach(t => t.stop());
-      const mt = rec.mimeType; rec = null;
-      $('#d-mic').textContent = '● Записать'; $('#d-mic').classList.remove('live');
+      const mt = rec.mimeType; rec = null; H.Audio.stale = true; H.Audio.session(false);
+      $('#d-mic').textContent = 'Записать'; $('#d-mic').classList.remove('live');
       try { setAudio(await decode(await new Blob(parts, { type: mt }).arrayBuffer()), 'Запись с микрофона'); }
       catch (e) { say('Запись не получилась. Попробуйте ещё раз или загрузите файл.', true); }
     };
     rec.start();
-    $('#d-mic').textContent = '■ Остановить'; $('#d-mic').classList.add('live');
+    $('#d-mic').textContent = 'Остановить'; $('#d-mic').classList.add('live');
   });
 
   /* ---------- фрагменты ---------- */
@@ -105,43 +106,72 @@
     let f = [0, T];
     if (st.frags.length === 1) f = st.frags[0];
     if (st.frags.length > 1) { const mx = Math.max(...st.frags.map(q => q[1] - q[0])); f = st.frags.find(q => q[1] - q[0] > mx * 0.8); }
-    [st.a, st.b] = f;
+    [st.a, st.b] = f; st.pos = st.a; st.pk = null;
     $('#d-audio').hidden = false; $('#d-out').hidden = true; $('#d-tips').hidden = false;
     $('#d-go').disabled = false;
-    drawWave();
-    say(st.frags.length > 1 ? 'Диктант сыгран несколько раз. Выберите одно проигрывание.' : '');
+    drawWave(); drawFrags();
+    say(st.frags.length > 1 ? 'Диктант сыгран несколько раз. Выберите, какой взять.' : '');
   }
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  function drawWave(pos) {
-    const c = $('#d-wave'), W = c.clientWidth || 320, HH = 84, r = devicePixelRatio || 1;
-    if (!st.x) return;
-    c.width = W * r; c.height = HH * r;
-    const g = c.getContext('2d'), cs = getComputedStyle(c), T = st.x.length / SR, X = t => (t / T) * W;
-    g.scale(r, r);
-    const step = st.x.length / W; let mx = 0; const pk = [];
-    for (let i = 0; i < W; i++) { let m = 0; for (let j = Math.floor(i * step); j < (i + 1) * step; j += 4) m = Math.max(m, Math.abs(st.x[j] || 0)); pk.push(m); mx = Math.max(mx, m); }
-    for (let i = 0; i < W; i++) { const t = (i / W) * T, h = Math.max(1, (pk[i] / mx) * (HH - 10)); g.globalAlpha = t >= st.a && t <= st.b ? 1 : 0.35; g.fillStyle = cs.color; g.fillRect(i, (HH - h) / 2, 1, h); }
-    g.globalAlpha = 1; g.fillStyle = cs.color;
-    g.fillRect(X(st.a), 0, 2, HH); g.fillRect(X(st.b) - 2, 0, 2, HH);
-    if (pos != null) { g.fillStyle = cs.borderTopColor; g.fillRect(X(pos), 0, 2, HH); }
-    for (const [id, v] of [['#d-a', st.a], ['#d-b', st.b]]) { const e = $(id); e.max = T.toFixed(2); e.value = v; }
-    $('#d-range').textContent = `${st.name} · ${mmss(st.a)}–${mmss(st.b)}`;
-    $('#d-frags').innerHTML = st.frags.length > 1 ? st.frags.slice(0, 14).map((f, i) => `<button type="button" class="btn sm${Math.abs(f[0] - st.a) < 0.02 && Math.abs(f[1] - st.b) < 0.02 ? ' on' : ''}" data-f="${i}">${i + 1}: ${mmss(f[0])}–${mmss(f[1])}</button>`).join('') : '';
+  /* дорожка: ведём пальцем — перематываем, края тянутся отдельно, кнопка одна */
+  const len = () => st.x.length / SR, tenth = t => `${mmss(t)},${Math.floor((t % 1) * 10)}`;
+  const PAD = 18; // место под ручки по краям
+  function drawWave() {
+    const c = $('#d-wave'), W = (c.clientWidth || 320) - 2 * PAD, HH = 96, r = devicePixelRatio || 1;
+    if (!st.x || W < 20) return;
+    if (c.width !== Math.round((W + 2 * PAD) * r)) { c.width = Math.round((W + 2 * PAD) * r); c.height = HH * r; st.pk = null; }
+    const g = c.getContext('2d'), ink = getComputedStyle(c).color, T = len(), X = t => PAD + (t / T) * W, n = Math.floor(W / 4);
+    if (!st.pk) { // столбики громкости
+      const step = st.x.length / n; let mx = 0; st.pk = [];
+      for (let i = 0; i < n; i++) { let m = 0; for (let j = Math.floor(i * step); j < (i + 1) * step; j += 4) m = Math.max(m, Math.abs(st.x[j] || 0)); st.pk.push(m); mx = Math.max(mx, m); }
+      st.pk = st.pk.map(v => Math.sqrt(v / mx));
+    }
+    g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W + 2 * PAD, HH); g.fillStyle = ink;
+    st.pk.forEach((v, i) => {
+      const x = PAD + (i + 0.5) * W / n, t = ((i + 0.5) / n) * T, h = Math.max(3, v * (HH - 30));
+      g.globalAlpha = t < st.a || t > st.b ? 0.14 : t < st.pos ? 1 : 0.38;
+      g.beginPath(); if (g.roundRect) g.roundRect(x - 1.25, (HH - h) / 2, 2.5, h, 1.25); else g.rect(x - 1.25, (HH - h) / 2, 2.5, h); g.fill();
+    });
+    g.globalAlpha = 1;
+    const px = X(st.pos); g.fillRect(px - 1, 8, 2, HH - 16); g.beginPath(); g.arc(px, 8, 4.5, 0, 7); g.fill();
+    $('#d-a').style.left = X(st.a) - PAD + 'px'; $('#d-b').style.left = X(st.b) + 'px';
+    $('#d-pos').textContent = tenth(Math.max(0, st.pos - st.a)); $('#d-len').textContent = tenth(st.b - st.a);
+    c.setAttribute('aria-valuemin', 0); c.setAttribute('aria-valuemax', Math.round(T)); c.setAttribute('aria-valuenow', Math.round(st.pos)); c.setAttribute('aria-valuetext', mmss(st.pos));
   }
-  $('#d-frags').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { [st.a, st.b] = st.frags[+b.dataset.f]; drawWave(); } });
-  $('#d-a').addEventListener('input', e => { st.a = Math.min(+e.target.value, st.b - 1); drawWave(); });
-  $('#d-b').addEventListener('input', e => { st.b = Math.max(+e.target.value, st.a + 1); drawWave(); });
-  let drag = null;
-  const wx = e => { const r = $('#d-wave').getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * st.x.length / SR; };
-  $('#d-wave').addEventListener('pointerdown', e => { if (!st.x) return; const t = wx(e); drag = Math.abs(t - st.a) < Math.abs(t - st.b) ? 'a' : 'b'; e.target.setPointerCapture(e.pointerId); move(e); });
-  const move = e => { if (!drag) return; const t = wx(e); if (drag === 'a') st.a = Math.min(t, st.b - 1); else st.b = Math.max(t, st.a + 1); drawWave(); };
-  $('#d-wave').addEventListener('pointermove', move);
-  ['pointerup', 'pointercancel'].forEach(k => $('#d-wave').addEventListener(k, () => (drag = null)));
+  function drawFrags() {
+    $('#d-range').textContent = st.name;
+    $('#d-frags').innerHTML = st.frags.length > 1 ? st.frags.slice(0, 14).map((f, i) => `<button type="button" class="btn sm${Math.abs(f[0] - st.a) < 0.02 && Math.abs(f[1] - st.b) < 0.02 ? ' on' : ''}" data-f="${i}">${i + 1}-й раз</button>`).join('') : '';
+  }
+  const setRange = (a, b) => { H.Audio.stop(); st.a = a; st.b = b; st.pos = a; drawWave(); drawFrags(); };
+  $('#d-frags').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setRange(...st.frags[+b.dataset.f]); });
   const piece = () => st.x.subarray(Math.max(0, Math.floor(st.a * SR)), Math.floor(st.b * SR));
-  const playRec = () => { if (st.x) H.Audio.playBuffer(piece(), SR, t => drawWave(st.a + t), () => drawWave()); };
-  $('#d-playrec').addEventListener('click', playRec);
-  $('#d-playrec2').addEventListener('click', playRec);
-  ['#d-stoprec', '#d-stop'].forEach(s => $(s).addEventListener('click', () => { H.Audio.stop(); drawWave(); H.highlight($('#d-score'), null); }));
+  // играет от бегунка до конца отрывка; остановка оставляет бегунок на месте
+  const playRec = () => {
+    if (!st.x) return false;
+    if (st.pos >= st.b - 0.15 || st.pos < st.a) st.pos = st.a;
+    const p0 = st.pos;
+    H.Audio.playBuffer(st.x.subarray(Math.floor(p0 * SR), Math.floor(st.b * SR)), SR, t => { st.pos = Math.min(st.b, p0 + t); drawWave(); }, () => { st.pos = st.a; drawWave(); });
+  };
+  H.playBtn($('#d-playrec'), playRec);
+  H.playBtn($('#d-playrec2'), () => { st.pos = st.a; return playRec(); });
+  const wt = e => { const r = $('#d-wave').getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left - PAD) / (r.width - 2 * PAD))) * len(); };
+  // касание: слушаем отсюда; ведём: бегунок едет за пальцем, звук продолжится, когда отпустим
+  let scrub = false;
+  const wave = $('#d-wave');
+  const seek = t => { st.pos = Math.max(st.a, Math.min(st.b - 0.05, t)); drawWave(); };
+  wave.addEventListener('pointerdown', e => { if (!st.x) return; scrub = true; H.Audio.stop(); wave.setPointerCapture(e.pointerId); seek(wt(e)); });
+  wave.addEventListener('pointermove', e => { if (scrub) seek(wt(e)); });
+  wave.addEventListener('pointerup', () => { if (!scrub) return; scrub = false; if (playRec() !== false) $('#d-playrec').own(); });
+  wave.addEventListener('pointercancel', () => { scrub = false; });
+  wave.addEventListener('keydown', e => { const d = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (d && st.x) { e.preventDefault(); H.Audio.stop(); seek(st.pos + d); } });
+  for (const k of ['a', 'b']) {
+    const g = $('#d-' + k); let on = false;
+    const put = t => { if (k === 'a') st.a = Math.max(0, Math.min(t, st.b - 1)); else st.b = Math.min(len(), Math.max(t, st.a + 1)); st.pos = st.a; drawWave(); };
+    g.addEventListener('pointerdown', e => { on = true; H.Audio.stop(); g.setPointerCapture(e.pointerId); });
+    g.addEventListener('pointermove', e => { if (on) put(wt(e)); });
+    ['pointerup', 'pointercancel'].forEach(z => g.addEventListener(z, () => { on = false; drawFrags(); }));
+    g.addEventListener('keydown', e => { const d = { ArrowLeft: -0.2, ArrowRight: 0.2 }[e.key]; if (d && st.x) { e.preventDefault(); put(st[k] + d); drawFrags(); } });
+  }
 
   /* ---------- распознавание ---------- */
   let worker = null;
@@ -296,7 +326,9 @@
 
   /* ---------- прослушивание и передача ---------- */
   $('#d-tempo').addEventListener('input', e => ($('#d-tempoVal').textContent = e.target.value));
-  $('#d-play').addEventListener('click', () => st.sc && H.Audio.play(st.voices.flat().map(n => ({ midi: n.midi, start: n.start, dur: n.dur })), +$('#d-tempo').value, t => H.highlight($('#d-score'), t)));
+  const playNotes = at => st.sc && H.Audio.play(st.voices.flat().map(n => ({ midi: n.midi, start: n.start, dur: n.dur })), +$('#d-tempo').value, t => H.highlight($('#d-score'), t), null, 0, at);
+  H.playBtn($('#d-play'), () => playNotes(0));
+  $('#d-score').addEventListener('click', e => { const c = e.target.closest('.col'); if (c && !e.target.closest('.nt')) { playNotes(+c.dataset.t); $('#d-play').own(); } });
   const texts = () => st.voices.map((v, i) => $('#d-v' + i).value.trim());
   $('#d-img').addEventListener('click', async () => { try { st.sel = null; renderScore(); await H.toImage($('#d-score'), 'Диктант'); } catch (e) { $('#d-verr').textContent = 'Не удалось сохранить картинку.'; } });
   const metOk = () => UI.METERS.includes(st.N.meter);

@@ -30,15 +30,19 @@
   };
 
   /* ---------- маршруты ---------- */
-  const VIEWS = ['solve', 'dictation', 'lessons', 'tasks', 'teacher', 'analysis', 'help', 'more'];
+  const VIEWS = ['solve', 'dictation', 'lessons', 'tasks', 'teacher', 'analysis', 'help', 'more', 'ear', 'transpose', 'photo'].filter(v => document.getElementById('v-' + v));
   const show = () => {
-    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'solve';
+    const h = location.hash.slice(1).split('/')[0], v = VIEWS.includes(h) ? h : 'solve';
+    H.Audio.stop();
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-    document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'more' && ['tasks', 'analysis', 'help'].includes(v)); a.classList.toggle('on', on); if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'more' && !document.querySelector(`#nav a[data-v="${v}"]:not(.sec)`) && v !== 'photo') || (v === 'photo' && a.dataset.v === 'solve'); a.classList.toggle('on', on); if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'tasks') renderTasks();
     if (v === 'lessons' && !$('#lesson').innerHTML) openLesson(0);
     if (v === 'dictation' && H.DictUI) H.DictUI.redraw();
     if (v === 'teacher') four.t.redraw();
+    if (v === 'ear' && H.EarUI) H.EarUI.show();
+    if (v === 'photo' && H.PhotoUI) H.PhotoUI.show();
+    if (v === 'transpose' && H.TransUI) H.TransUI.show();
     if (v === 'analysis') four.a.redraw();
     if (v === 'solve') { ed.redraw(); if (state.results) drawResult(); }
   };
@@ -53,14 +57,18 @@
     sel.value = v;
   }
   const envOf = (k, m, p) => () => ({ key: H.keyById($(k).value), meter: meterOf($(m).value), pickup: +$(p).value });
-  const refs = [71];
+  const refs = [71], parts = {};
+  let part = 'melody';
   const ed = H.Editor($('#ed'), {
     areas: [$('#notes')], refs, names: [''], staff: [0], stems: ['auto'], clefs: () => [{ clef: given() === 'melody' ? 'treble' : 'bass' }],
     env: envOf('#key', '#meter', '#pickup'), figured: () => given() === 'figured', onChange: () => { $('#solveErr').textContent = ''; }
   });
   document.querySelectorAll('input[name=given]').forEach(r => r.addEventListener('change', () => {
-    refs[0] = given() === 'melody' ? 71 : 48;
-    ed.redraw(); ed.range();
+    // мелодия и бас — разные голоса: у каждого своя запись
+    const now = given() === 'melody' ? 'melody' : 'bass';
+    if (now !== part) { parts[part] = $('#notes').value; $('#notes').value = parts[now] || ''; part = now; }
+    refs[0] = now === 'melody' ? 71 : 48;
+    ed.load(); ed.range();
   }));
 
   /* ---------- предпросмотр ---------- */
@@ -80,7 +88,7 @@
     document.getElementById('g-' + ex.given).checked = true;
     $('#key').value = ex.key; $('#meter').value = ex.meter; setPickup($('#pickup'), ex.pickup, ex.notes, ex.key, ex.meter);
     $('#topic').value = String(ex.topic); $('#notes').value = ex.notes;
-    refs[0] = ex.given === 'melody' ? 71 : 48;
+    part = ex.given === 'melody' ? 'melody' : 'bass'; refs[0] = part === 'melody' ? 71 : 48;
     ed.load(); ed.range();
   }
   $('#example').addEventListener('change', e => {
@@ -88,6 +96,7 @@
     fillForm(H.EXAMPLES[+e.target.value]);
     e.target.value = '';
   });
+  if ($('#photoBtn')) $('#photoBtn').addEventListener('click', () => H.PhotoUI.open('solve'));
   $('#clearBtn').addEventListener('click', () => { ed.clear(); $('#result').hidden = true; $('#wait').hidden = false; state.results = null; $('#solveErr').textContent = ''; });
   $('#task').addEventListener('submit', e => {
     e.preventDefault();
@@ -138,9 +147,11 @@
     state.cur = +b.dataset.i;
     drawResult();
   });
-  const playScore = (sc, el) => H.Audio.play(H.playNotes(sc), +$('#tempo').value, t => H.highlight(el, t));
-  $('#playBtn').addEventListener('click', () => state.sc && playScore(state.sc, $('#score')));
-  $('#stopBtn').addEventListener('click', () => { H.Audio.stop(); H.highlight($('#score'), null); });
+  const playScore = (sc, el, at) => H.Audio.play(H.playNotes(sc), +$('#tempo').value, t => H.highlight(el, t), null, 0, at);
+  H.playBtn($('#playBtn'), () => state.sc && playScore(state.sc, $('#score')));
+  // касание аккорда на нотах: слушать отсюда
+  const from = (el, btn, sc) => el.addEventListener('click', e => { const c = e.target.closest('.col'), s = sc(); if (c && s) { playScore(s, el, +c.dataset.t); btn().own(); } });
+  from($('#score'), () => $('#playBtn'), () => state.sc);
   $('#tempo').addEventListener('input', e => { $('#tempoVal').textContent = e.target.value; });
   $('#imgBtn').addEventListener('click', async () => {
     if (!state.sc) return;
@@ -199,7 +210,7 @@
       <h3>Пример: ${GN[ex.given].toLowerCase()} в ${esc(t.key.name)}</h3>
       <div class="paper" id="lgiven"></div><h3>Решение</h3>
       <div class="paper" id="lscore"></div>
-      <div class="bar"><button class="btn" type="button" id="lplay">▶︎ Слушать</button><button class="btn" type="button" id="lstop">■ Стоп</button><button class="btn pri" type="button" id="lopen">Открыть в решебнике</button></div>
+      <div class="bar"><button type="button" id="lplay"></button><button class="btn pri" type="button" id="lopen">Открыть в решебнике</button></div>
       <div id="lcheck"></div><ol class="ex" id="lexp"></ol>`;
     drawGiven($('#lgiven'), t);
     const r = H.solve(t, 'mid', []);
@@ -208,8 +219,8 @@
     H.drawScore($('#lscore'), lessonSc);
     $('#lcheck').innerHTML = checkHtml(selfCheck(t, r), r.relaxed);
     $('#lexp').innerHTML = H.explain(r.path, r.ev).map(x => `<li><b>${esc(x.label)}</b><span>${esc(x.text)}</span></li>`).join('');
-    $('#lplay').onclick = () => playScore(lessonSc, $('#lscore'));
-    $('#lstop').onclick = () => { H.Audio.stop(); H.highlight($('#lscore'), null); };
+    H.playBtn($('#lplay'), () => playScore(lessonSc, $('#lscore')));
+    from($('#lscore'), () => $('#lplay'), () => lessonSc);
     $('#lopen').onclick = () => { fillForm(ex); location.hash = '#solve'; setTimeout(() => $('#task').requestSubmit(), 50); };
   }
 
@@ -221,7 +232,7 @@
       <div><label class="f" for="${p}-meter">Размер</label><select id="${p}-meter">${meterOptions()}</select></div>
       <div><label class="f" for="${p}-pickup">Затакт</label><select id="${p}-pickup">${pickOptions()}</select></div></div>
       <div id="${p}-ed"></div>${['s', 'a', 't', 'b'].map(v => `<textarea id="${p}-${v}" hidden></textarea>`).join('')}
-      <div class="btns"><button class="btn pri" type="submit">${btn}</button><button class="btn" type="button" id="${p}-ex">Пример</button><button class="btn" type="button" id="${p}-play">▶︎ Слушать</button></div><p class="errs" id="${p}-err"></p>`;
+      <div class="btns"><button class="btn pri" type="submit">${btn}</button><button class="btn" type="button" id="${p}-ex">Пример</button><button class="btn" type="button" id="${p}-play">Слушать</button></div><p class="errs" id="${p}-err"></p>`;
     const e = H.Editor($(`#${p}-ed`), { areas: ['s', 'a', 't', 'b'].map(v => $(`#${p}-${v}`)), refs: [71, 65, 57, 48], names: ['Сопрано', 'Альт', 'Тенор', 'Бас'], staff: [0, 0, 1, 1], stems: ['up', 'down', 'up', 'down'], clefs: () => [{ clef: 'treble' }, { clef: 'bass' }], env: envOf(`#${p}-key`, `#${p}-meter`, `#${p}-pickup`) });
     ['key', 'meter', 'pickup'].forEach(x => $(`#${p}-${x}`).addEventListener('change', () => e.redraw()));
     return e;
@@ -274,11 +285,15 @@
     const txt = sc.voices.map(v => H.voiceText(v.notes, sc.total, sc.meter, sc.pickup));
     setFour('a', { key: ex.key, meter: ex.meter, s: txt[0], a: txt[1], t: txt[2], b: txt[3] });
   });
-  $('#t-play').addEventListener('click', () => fourSc.t && playScore(fourSc.t, $('#tscore')));
-  $('#a-play').addEventListener('click', () => fourSc.a && playScore(fourSc.a, $('#ascore')));
+  // слушать можно и до проверки: играет то, что введено
+  for (const p of ['t', 'a']) {
+    const el = $('#' + p + 'score');
+    H.playBtn($(`#${p}-play`), () => { const f = readFour(p), L = f.voices.flat(); if (!L.length) return false; H.Audio.play(L.map(n => ({ midi: n.midi, start: n.start, dur: n.dur })), +$('#tempo').value, t => fourSc[p] && H.highlight(el, t), null, 0); });
+    from(el, () => $(`#${p}-play`), () => fourSc[p]);
+  }
 
   /* ---------- старт ---------- */
-  H.UI = { keyOptions, meterOf, PICK, METERS, fillForm, setFour };
+  H.UI = { score: () => state.sc, keyOptions, meterOf, PICK, METERS, fillForm, setFour };
   const draft = store.get('fv.draft', null);
   try { fillForm(draft && draft.notes ? draft : H.EXAMPLES[0]); } catch (e) { fillForm(H.EXAMPLES[0]); }
   const keep = () => store.set('fv.draft', { given: given(), key: $('#key').value, meter: $('#meter').value, pickup: $('#pickup').value, topic: +$('#topic').value, notes: $('#notes').value });
