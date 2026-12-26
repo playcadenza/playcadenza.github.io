@@ -1,5 +1,10 @@
 {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // новая версия включается сама: на заставке, чтобы не сбить работу
+    const sw = navigator.serviceWorker, had = !!sw.controller;
+    sw.addEventListener('controllerchange', () => { if (had && document.getElementById('splash')) location.reload(); });
+    sw.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+  }
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios && !navigator.standalone) {
     const d = document.createElement('div'); d.className = 'inst';

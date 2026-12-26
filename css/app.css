@@ -125,7 +125,6 @@ svg.score{display:block;color:var(--ink)}
 .score .nt.dbt{color:var(--warn)}.score .q{font:700 13px "Golos Text",sans-serif;fill:var(--warn)}
 .score .hf{fill:currentColor}.score .hh{fill:none;stroke:currentColor;stroke-width:1.7}
 .score.ico .stem{stroke-width:1.1}.score.ico .hh{stroke-width:1.4}.score.ico .tri{font-size:10px;font-weight:600}.durs .ln{stroke-width:1.5}
-.score .tsig{font:700 21px "Golos Text",serif;fill:currentColor}
 .score .fl{font:700 16px "Golos Text",sans-serif;fill:var(--acc)}
 .score .ff{font:700 11px "Golos Text",sans-serif;fill:var(--acc)}
 .score .fsub{font-size:13px}
