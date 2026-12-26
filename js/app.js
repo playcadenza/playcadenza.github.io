@@ -290,3 +290,5 @@
   const ro = new ResizeObserver(() => { clearTimeout(rw); rw = setTimeout(() => { if ($('#v-solve').classList.contains('on')) { ed.redraw(); if (state.results && !$('#result').hidden) H.drawScore($('#score'), state.sc); } ['t', 'a'].forEach(p => four[p].redraw()); if ($('#v-dictation').classList.contains('on') && H.DictUI) H.DictUI.redraw(); }, 150); });
   ro.observe($('main'));
 }
+/* в установленном приложении экран не увеличивается двумя пальцами */
+if (navigator.standalone || location.protocol === 'cadenza:') document.addEventListener('gesturestart', e => e.preventDefault());

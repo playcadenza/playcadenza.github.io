@@ -6,6 +6,10 @@
 [hidden]{display:none!important}
 html,body{margin:0}
 html{-webkit-text-size-adjust:100%}
+/* экран стоит на месте: без пружины по краям, как в приложении */
+html,body{overscroll-behavior:none}
+.staff,.paper,.tbl{overscroll-behavior-x:none}
+header,nav,button,h1,h2,label{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button,a,label{-webkit-tap-highlight-color:transparent}
