@@ -26,7 +26,7 @@
       const e = ev[i];
       let cands = H.candsFor(e.key, task.topic, gi, e, task.figured);
       if (!cands.length) {
-        return { ok: false, at: i, err: `Звук ${i + 1} (${H.ru(e)}): в выбранной теме нет аккорда с этим звуком${gi === 3 && task.figured ? ' и такой цифровкой' : ''}. Выберите более позднюю тему или отметьте звук как неаккордовый звёздочкой (*).` };
+        return { ok: false, at: i, err: `Звук ${i + 1} (${H.ru(e)}): в выбранной теме нет аккорда с этим звуком${gi === 3 && task.figured ? ' и такой цифровкой' : ''}. Выберите более позднюю тему или отметьте звук как «Неаккордовый».` };
       }
       const lim = cands.filter(c => c.c <= V.maxC);
       if (lim.length) cands = lim;
@@ -224,7 +224,7 @@
       if (ns[0].midi - ns[1].midi > 12) add('err', 'Между сопрано и альтом больше октавы');
       if (ns[1].midi - ns[2].midi > 12) add('err', 'Между альтом и тенором больше октавы');
       if (ns[2].midi - ns[3].midi > 24) add('warn', 'Между тенором и басом больше двух октав');
-      if (!s.cand) add('warn', 'Аккорд не распознан в этой тональности — проверьте звуки или отметьте неаккордовые звёздочкой');
+      if (!s.cand) add('warn', 'Аккорд не распознан в этой тональности — проверьте звуки или отметьте их как «Неаккордовые»');
       else for (const m of H.dblReport(s.cand, s.rs)) add('err', m);
       if (i > 0) {
         const p = slices[i - 1];

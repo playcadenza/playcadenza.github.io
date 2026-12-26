@@ -15,6 +15,8 @@
   H.dia = n => n.oct * 7 + n.step;
   H.note = (step, alt, oct) => ({ step, alt, oct, midi: H.midiOf(step, alt, oct), pc: H.pcOf(step, alt) });
   H.ru = n => H.germ(n.step, n.alt); // C, Cis, B, H
+  // наверх: в приложении прокручивается body, в браузере — окно
+  H.top = () => { window.scrollTo(0, 0); document.body.scrollTo(0, 0); };
   H.tok = n => H.LAT[n.step] + ['bb', 'b', '', '#', 'x'][n.alt + 2] + n.oct;
 
   /* ---------- тональности ---------- */

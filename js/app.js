@@ -46,7 +46,7 @@
     if (v === 'analysis') four.a.redraw();
     if (v === 'solve') { ed.redraw(); if (state.results) drawResult(); }
   };
-  addEventListener('hashchange', () => { show(); scrollTo(0, 0); });
+  addEventListener('hashchange', () => { show(); H.top(); });
 
   /* ---------- ввод нот ---------- */
   const given = () => document.querySelector('input[name=given]:checked').value;
@@ -295,6 +295,11 @@
   /* ---------- старт ---------- */
   H.UI = { score: () => state.sc, keyOptions, meterOf, PICK, METERS, fillForm, setFour };
   const draft = store.get('fv.draft', null);
+  // старый черновик мог сохранить мелодию под видом баса — возвращаем её в верхний голос
+  if (draft && draft.notes) {
+    const n = H.parse(draft.notes, 60, H.keyById(draft.key)).notes, m = n.reduce((s, x) => s + x.midi, 0) / (n.length || 1);
+    if (draft.given !== 'melody' && m > 64) draft.given = 'melody'; else if (draft.given === 'melody' && n.length && m < 52) draft.given = 'bass';
+  }
   try { fillForm(draft && draft.notes ? draft : H.EXAMPLES[0]); } catch (e) { fillForm(H.EXAMPLES[0]); }
   const keep = () => store.set('fv.draft', { given: given(), key: $('#key').value, meter: $('#meter').value, pickup: $('#pickup').value, topic: +$('#topic').value, notes: $('#notes').value });
   addEventListener('pagehide', keep);

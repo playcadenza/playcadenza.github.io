@@ -8,6 +8,13 @@ html,body{margin:0}
 html{-webkit-text-size-adjust:100%}
 /* экран стоит на месте: без пружины по краям, как в приложении */
 html,body{overscroll-behavior:none}
+/* как приложение: без бегунка, выделения текста и всплывающих меню */
+@media (hover:none){html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}}
+a,img,svg{-webkit-touch-callout:none;-webkit-user-drag:none}
+.app{height:100%;overflow:hidden}
+.app body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.app body::-webkit-scrollbar{display:none}
+.app input,.app textarea{user-select:text;-webkit-user-select:text}
 .staff,.paper,.tbl{overscroll-behavior-x:none}
 header,nav,button,h1,h2,label{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
